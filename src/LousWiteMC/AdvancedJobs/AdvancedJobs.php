@@ -187,10 +187,15 @@ class AdvancedJobs extends PluginBase{
 	public function onCommand(CommandSender $player, Command $cmd, string $label, array $args) : bool{
 		if($cmd->getName() == "job"){
 			if($player instanceof Player){
-				if($this->hasJob($player)){
-					$this->JobManagerForm($player);
+				if($player->hasPermission("advancedjobs.job")){
+					if($this->hasJob($player)){
+						$this->JobManagerForm($player);
+					}else{
+						$this->IntroduceForm($player);
+						return true;
+					}
 				}else{
-					$this->IntroduceForm($player);
+					$player->sendMessage("You do not have permission to run this command.");
 					return true;
 				}
 			}else{
