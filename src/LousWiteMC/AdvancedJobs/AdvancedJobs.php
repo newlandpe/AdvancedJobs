@@ -2,7 +2,7 @@
 namespace LousWiteMC\AdvancedJobs;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
-use pocketmine\Player;
+use pocketmine\player\Player;
 use LousWiteMC\AdvancedJobs\event\EventListener;
 use pocketmine\utils\Config;
 use pocketmine\command\{CommandSender, Command, ConsoleCommandSender};
@@ -36,12 +36,12 @@ class AdvancedJobs extends PluginBase{
 		$this->money = $this->getServer()->getPluginManager()->getPlugin("EconomyAPI");
 		if(is_null($this->money)){
 			$this->getServer()->getPluginManager()->disablePlugin($this);
-			$this->getServer()->getLogger()->notice("[AdvancedJobs] This plugin required EconomyAPI plugin!\n[AdvancedJobs] You can install it at https://poggit.pmmp.io/p/EconomyAPI/5.7.2");
+			$this->getServer()->getLogger()->notice("[AdvancedJobs] This plugin required EconomyAPI plugin!\n[AdvancedJobs] You can install it at https://poggit.pmmp.io/p/EconomyAPI/5.7.3-PM4");
 		}
 	}
 
 	public function debug(Player $player) : string {
-		$level = $player->getLevel()->getName();
+		$level = $player->getWorld()->getDisplayName();
 		$debuglevel = array($this->st->get("Debug-Worlds"));
 		foreach($debuglevel as $dblv){
 			if(!(in_array($level, $dblv))){
@@ -283,6 +283,6 @@ class AdvancedJobs extends PluginBase{
 		$this->settings->get("No-Button"));
 		$player->sendForm($form);
 	}
-	public function onDisable(){
+	public function onDisable() : void{
 	}
 }
