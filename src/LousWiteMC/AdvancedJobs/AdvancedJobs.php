@@ -1,23 +1,20 @@
 <?php
 namespace LousWiteMC\AdvancedJobs;
+
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
 use pocketmine\player\Player;
 use LousWiteMC\AdvancedJobs\event\EventListener;
 use pocketmine\utils\Config;
 use pocketmine\command\{CommandSender, Command, ConsoleCommandSender};
-use LousWiteMC\AdvancedJobs\libs\dktapps\pmforms\{MenuForm, CustomForm, CustomFormResponse, ModalForm, MenuOption};
+use jojoe77777\FormAPI\{ModalForm, SimpleForm, CustomForm};
 
 class AdvancedJobs extends PluginBase{
 
 	public $data;
-
 	public $jobs;
-
 	public $settings;
-
 	public $money;
-
 	public $st;
 
 	public function onEnable() : void{
@@ -40,7 +37,7 @@ class AdvancedJobs extends PluginBase{
 		}
 	}
 
-	public function debug(Player $player) : string {
+	public function debug(Player $player) : string{
 		$level = $player->getWorld()->getDisplayName();
 		$debuglevel = array($this->st->get("Debug-Worlds"));
 		foreach($debuglevel as $dblv){
@@ -51,7 +48,7 @@ class AdvancedJobs extends PluginBase{
 		}
 	}
 
-	public function joinJob(Player $player, int $idJob){
+	public function joinJob(Player $player, int $idJob) : void{
 		$name = strtolower($player->getName());
 		$jobName = $this->jobs->get($idJob)["Name"];
 		$jobSalary = $this->jobs->get($idJob)["Current-Salary"];
@@ -77,12 +74,12 @@ class AdvancedJobs extends PluginBase{
 		}
 	}
 
-	public function getJobType(int $jobId){
-		return $this->jobs->get($jobId)["Job-Type"];
+	public function getJobType(int $jobID){
+		return $this->jobs->get($jobID)["Job-Type"];
 	}
 
-	public function getJobInformation(int $jobId){
-		return $this->jobs->get($jobId)["Information"];
+	public function getJobInformation(int $jobID){
+		return $this->jobs->get($jobID)["Information"];
 	}
 
 	public function hasJob(Player $player){
@@ -91,8 +88,8 @@ class AdvancedJobs extends PluginBase{
 
 	public function getJob(Player $player){
 		$name = strtolower($player->getName());
-		$jobid = $this->getJobID($player);
-		return $this->getJobType($jobid);
+		$jobID = $this->getJobID($player);
+		return $this->getJobType($jobID);
 	}
 
 	public function outJob(Player $player){
@@ -149,13 +146,13 @@ class AdvancedJobs extends PluginBase{
 		$jobType = $this->getJobType($jobID);
 		$jobProgress = $this->getDefaultNextProgress($player);
 		if($jobType == "killer"){
-			return $jobProgress*3;
+			return $jobProgress * 3;
 		}elseif($jobType == "wood-cutter"){
-			return $jobProgress*4;
+			return $jobProgress * 4;
 		}elseif($jobType == "miner"){
-			return $jobProgress*4;
+			return $jobProgress * 4;
 		}elseif($jobType == "builder"){
-			return $jobProgress*4;
+			return $jobProgress * 4;
 		}
 	}
 
@@ -165,20 +162,20 @@ class AdvancedJobs extends PluginBase{
 		$jobNextProgress = $this->getNextProgress($player);
 		$popup = str_replace(["{Progress}", "{NextProgress}"], [$jobProgress, $jobNextProgress], $this->settings->get("Working-Popup"));
 		$player->sendPopup($popup);
-		$jobId = $this->getJobID($player);
+		$jobID = $this->getJobID($player);
 		if($jobProgress >= $jobNextProgress){
-			$this->doneJob($player, $jobId);
+			$this->doneJob($player, $jobID);
 		}
 	}
 
-	public function doneJob(Player $player, int $jobId){
+	public function doneJob(Player $player, int $jobID){
 		$name = strtolower($player->getName());
-		$moresalary = $this->jobs->get($jobId)["More-Money-Per-Level"];
+		$moresalary = $this->jobs->get($jobID)["More-Money-Per-Level"];
 		$jobSalary = $this->data->get($name)["Salary"];
 		$nextSalary = $moresalary + $jobSalary;
 		$this->setProgress($player, 0);
 		$this->setSalary($player, $nextSalary);
-		$this->setNextDefaultProgress($player, $this->getDefaultNextProgress($player) +1);
+		$this->setNextDefaultProgress($player, $this->getDefaultNextProgress($player) + 1);
 		$this->money->addMoney($player, $jobSalary);
 		$msg = str_replace(["\n", "{Salary}"], ["\n", $jobSalary], $this->settings->get("Done-Progress-Message"));
 		$player->sendMessage($msg);
@@ -206,23 +203,22 @@ class AdvancedJobs extends PluginBase{
 		return true;
 	}
 
-	public function IntroduceForm(Player $player){
-		$form = new MenuForm(
-			$this->settings->get("IntroForm-Title"),
-			$this->settings->get("IntroForm-Content"),
-			[
-				new MenuOption($this->settings->get("IntroForm-ChooseJob-Button"))
-			],
-			function(Player $submitter, int $selected) : void{
-				if($selected == 0){
-					$this->ChooseJob($submitter);
-				}
+	public function IntroduceForm(Player $player): SimpleForm{
+		$form = new SimpleForm(function (Player $player, $data = null) : void{
+			if($data === null) return;
+			if($data == 0){
+				$this->ChooseJob($player);
 			}
-		);
-		$player->sendForm($form);
+			return;
+		});
+		$form->setTitle($this->settings->get("IntroForm-Title"));
+		$form->setContent($this->settings->get("IntroForm-Content"));
+		$form->addButton($this->settings->get("IntroForm-ChooseJob-Button"));
+		$form->sendToPlayer($player);
+		return $form;
 	}
 
-	public function JobManagerForm(Player $player){
+	public function JobManagerForm(Player $player): SimpleForm{
 		$name = strtolower($player->getName());
 		$jobID = $this->getJobID($player);
 		$jobName = $this->getJobName($jobID);
@@ -230,64 +226,60 @@ class AdvancedJobs extends PluginBase{
 		$jobProgress = $this->getProgress($player);
 		$jobNextProgress = $this->getNextProgress($player);
 		$salary = $this->getSalary($player);
-		$content = str_replace(["{JobName}", "{JobInformation}", "{JobProgress}", "{JobNextProgress}", "\n", "{Salary}"], [$jobName, $jobInf, $jobProgress, $jobNextProgress, "\n", $salary], $this->settings->get("ManagerForm-Content"));
-		$form = new MenuForm(
-			$this->settings->get("ManagerForm-Title"),
-			$content,
-			[
-				new MenuOption($this->settings->get("ManagerForm-QuitJob-Button"))
-			],
-			function(Player $submitter, int $selected) use ($jobID) : void{
-				$this->ConfirmOutJob($submitter, $jobID);
+		$form = new SimpleForm(function (Player $player, $data = null) use ($jobID) : void{
+			if($data === null) return;
+			if($data == 0){
+				$this->ConfirmOutJob($player, $jobID);
 			}
-		);
-		$player->sendForm($form);
+			return;
+		});
+		$form->setTitle($this->settings->get("ManagerForm-Title"));
+		$form->setContent(str_replace(["{JobName}", "{JobInformation}", "{JobProgress}", "{JobNextProgress}", "\n", "{Salary}"], [$jobName, $jobInf, $jobProgress, $jobNextProgress, "\n", $salary], $this->settings->get("ManagerForm-Content")));
+		$form->addButton($this->settings->get("ManagerForm-QuitJob-Button"));
+		$form->sendToPlayer($player);
+		return $form;
 	}
 
 	public function getButtons() : array{
 		$buttons = [];
 		foreach($this->jobs->getAll() as $all){
-			$buttons[] = new MenuOption($all["Name"]);
+			$buttons[] = $all["Name"];
 		}
 		return $buttons;
 	}
 
-	public function ChooseJob(Player $player){
-			$form = new MenuForm(
-				$this->settings->get("ChooseJobForm-Title"),
-				$this->settings->get("ChooseJobForm-Content"),
-				$this->getButtons(),
-				function(Player $submitter, int $selected) : void{
-					$jobId = $selected +1;
-					$this->joinJob($submitter, $jobId);
-					$jobName = $this->getJobName($jobId);
-					$msg = str_replace("{JobName}", $jobName, $this->settings->get("ChoosedJob-Message"));
-					$submitter->sendMessage($msg);
-				}
-			);
-			$player->sendForm($form);
+	public function ChooseJob(Player $player): CustomForm{
+		$form = new CustomForm(function (Player $player, array $data = null) : void{
+			if($data === null) return;
+			$jobID = $data["jobID"] + 1;
+			$this->joinJob($player, $jobID);
+			$jobName = $this->getJobName($jobID);
+			$player->sendMessage(str_replace("{JobName}", $jobName, $this->settings->get("ChoosedJob-Message")));
+		});
+		$form->setTitle($this->settings->get("ChooseJobForm-Title"));
+		$form->addLabel($this->settings->get("ChooseJobForm-Content"));
+		$form->addDropdown($this->settings->get("ChooseJobForm-Dropdown"), $this->getButtons(), null, "jobID");
+		$form->sendToPlayer($player);
+		return $form;
 	}
 
-	public function ConfirmOutJob(Player $player, int $jobId){
-		$jobName = $this->jobs->get($jobId)["Name"];
-		$content = str_replace("{JobName}", $jobName, $this->settings->get("OutJobForm-Content"));
-		$form = new ModalForm(
-		$this->settings->get("OutJobForm-Title"),
-		$content,
-		function(Player $submitter, bool $selected) :void{
-			switch($selected){
-				case true:
-				$this->outJob($submitter);
-				$submitter->sendMessage($this->settings->get("Success-OutJob-Message"));
-				return;
-				case false:
+	public function ConfirmOutJob(Player $player, int $jobID) : ModalForm{
+		$form = new ModalForm(function (Player $player, bool $data = null) use ($jobID) : void{
+			if($data === null) return;
+			if($data == true) {
+				$this->outJob($player);
+				$player->sendMessage($this->settings->get("Success-OutJob-Message"));
 				return;
 			}
-		},
-		$this->settings->get("Yes-Button"),
-		$this->settings->get("No-Button"));
-		$player->sendForm($form);
+			return;
+		});
+		$form->setTitle($this->settings->get("OutJobForm-Title"));
+		$form->setContent(str_replace("{JobName}", $this->jobs->get($jobID)["Name"], $this->settings->get("OutJobForm-Content")));
+		$form->setButton1($this->settings->get("Yes-Button"));
+		$form->setButton2($this->settings->get("No-Button"));
+		$form->sendToPlayer($player);
+		return $form;
 	}
-	public function onDisable() : void{
-	}
+
+	public function onDisable() : void{}
 }
