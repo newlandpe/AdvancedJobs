@@ -1,32 +1,33 @@
----
-#AdvancedJobs | Jobs Manager
-#Please add job in order from 1 ->3,4,5,6,7........
-#There are  4 types of Job: killer, wood-cutter, miner, builder
-#Current-Salary is money earned when player complete an progress!
-#More-Money-Per-Level will be added more to Current-Salary when player finish the progress
-#Look at the example:
+﻿---
+# AdvancedJobs | Jobs Manager
+
+# Пожалуйста, добавляйте задания в порядке от 1 ->3,4,5,6,7........
+# Есть 4 вида профессий (Job-Type): killer, wood-cutter, miner, builder
+# Current-Salary - это заработанные деньги, когда игрок завершает прогресс!
+# More-Money-Per-Level будет добавляться к текущей зарплате (Current-Salary), когда игрок завершает прогресс
+# Посмотрите на пример:
 1:
-  Name: "Wood Cutter"
+  Name: "Дровосек"
   Job-Type: "wood-cutter"
-  Information: "Go and cut some woods to up your progress and get money(s)!"
+  Information: "Вырубай леса, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 15000
   More-Money-Per-Level: 2250
 2:
-  Name: "Assassin"
+  Name: "Убийца"
   Job-Type: "killer"
-  Information: "Go and kill someone to get money(s)!"
+  Information: "Убивайте кого-нибудь, чтобы получать деньги."
   Current-Salary: 1500
   More-Money-Per-Level: 2250
 3:
-  Name: "Ore Miner"
+  Name: "Шахтёр"
   Job-Type: "miner"
-  Information: "Go mining to up your progress and get money(s)!"
+  Information: "Идите в шахту, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 15000
   More-Money-Per-Level: 2250
 4:
-  Name: "Builder"
+  Name: "Строитель"
   Job-Type: "builder"
-  Information: "Go building to up your progress and get money(s)"
+  Information: "Займитесь строительством, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 10000
   More-Money-Per-Level: 2250
 ...
