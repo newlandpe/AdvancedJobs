@@ -1,4 +1,4 @@
---- # Build manifest
+---
 build-by-default: true
 branches:
 - main
