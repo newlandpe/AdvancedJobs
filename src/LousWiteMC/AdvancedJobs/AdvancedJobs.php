@@ -42,6 +42,16 @@ class AdvancedJobs extends PluginBase{
 		return $this->translator->translateFor($sender, $key, $args);
 	}
 
+	private function getJobText(int $jobID, string $field, ?Player $player) : string{
+		$key = "jobs." . $jobID . "." . strtolower($field);
+		foreach([$player?->getLocale(), $this->translator->getDefaultLocale()] as $locale){
+			if($locale !== null && $this->translator->hasTranslation($locale, $key)){
+				return $this->translator->translate($locale, $key);
+			}
+		}
+		return (string) ($this->jobs->get($jobID)[$field] ?? $this->getJobType($jobID));
+	}
+
 	public function debug(Player $player) : string{
 		$level = $player->getWorld()->getDisplayName();
 		$debuglevel = array($this->st->get("Debug-Worlds"));
@@ -55,7 +65,7 @@ class AdvancedJobs extends PluginBase{
 
 	public function joinJob(Player $player, int $idJob) : void{
 		$name = strtolower($player->getName());
-		$jobName = $this->jobs->get($idJob)["Name"];
+		$jobName = $this->getJobName($idJob);
 		$jobSalary = $this->jobs->get($idJob)["Current-Salary"];
 		if($this->getJobType($idJob) == "killer"){
 			$this->data->set($name, ["JobID" => "{$idJob}", "JobName" => "{$jobName}", "Progress" => 0, "Default-Next-Progress" => 0, "Salary" => $jobSalary]);
@@ -66,8 +76,8 @@ class AdvancedJobs extends PluginBase{
 		}
 	}
 
-	public function getJobName(int $idJob){
-		return $this->jobs->get($idJob)["Name"];
+	public function getJobName(int $idJob, ?Player $player = null) : string{
+		return $this->getJobText($idJob, "Name", $player);
 	}
 
 	public function getJobID(Player $player){
@@ -83,8 +93,8 @@ class AdvancedJobs extends PluginBase{
 		return $this->jobs->get($jobID)["Job-Type"];
 	}
 
-	public function getJobInformation(int $jobID){
-		return $this->jobs->get($jobID)["Information"];
+	public function getJobInformation(int $jobID, ?Player $player = null) : string{
+		return $this->getJobText($jobID, "Information", $player);
 	}
 
 	public function hasJob(Player $player){
@@ -226,8 +236,8 @@ class AdvancedJobs extends PluginBase{
 	public function JobManagerForm(Player $player): SimpleForm{
 		$name = strtolower($player->getName());
 		$jobID = $this->getJobID($player);
-		$jobName = $this->getJobName($jobID);
-		$jobInf = $this->getJobInformation($jobID);
+		$jobName = $this->getJobName($jobID, $player);
+		$jobInf = $this->getJobInformation($jobID, $player);
 		$jobProgress = $this->getProgress($player);
 		$jobNextProgress = $this->getNextProgress($player);
 		$salary = $this->getSalary($player);
@@ -245,10 +255,10 @@ class AdvancedJobs extends PluginBase{
 		return $form;
 	}
 
-	public function getButtons() : array{
+	public function getButtons(?Player $player = null) : array{
 		$buttons = [];
-		foreach($this->jobs->getAll() as $all){
-			$buttons[] = $all["Name"];
+		foreach(array_keys($this->jobs->getAll()) as $jobID){
+			$buttons[] = $this->getJobName((int) $jobID, $player);
 		}
 		return $buttons;
 	}
@@ -258,12 +268,12 @@ class AdvancedJobs extends PluginBase{
 			if($data === null) return;
 			$jobID = $data["jobID"] + 1;
 			$this->joinJob($player, $jobID);
-			$jobName = $this->getJobName($jobID);
+			$jobName = $this->getJobName($jobID, $player);
 			$player->sendMessage($this->translate($player, "messages.joined", ["job" => $jobName]));
 		});
 		$form->setTitle($this->translate($player, "menus.choose_title"));
 		$form->addLabel($this->translate($player, "menus.choose_content"));
-		$form->addDropdown($this->translate($player, "menus.choose_dropdown"), $this->getButtons(), null, "jobID");
+		$form->addDropdown($this->translate($player, "menus.choose_dropdown"), $this->getButtons($player), null, "jobID");
 		$player->sendForm($form);
 		return $form;
 	}
@@ -279,7 +289,7 @@ class AdvancedJobs extends PluginBase{
 			return;
 		});
 		$form->setTitle($this->translate($player, "menus.quit_title"));
-		$form->setContent($this->translate($player, "menus.quit_content", ["job" => $this->getJobName($jobID)]));
+		$form->setContent($this->translate($player, "menus.quit_content", ["job" => $this->getJobName($jobID, $player)]));
 		$form->setButton1($this->translate($player, "menus.yes_button"));
 		$form->setButton2($this->translate($player, "menus.no_button"));
 		$player->sendForm($form);
