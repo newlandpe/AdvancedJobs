@@ -2,8 +2,11 @@
 
 Advanced Jobs | PocketMine-MP Plugin - MCBE 1.16.200
 
-# Commands
-- /job - Open Jobs Manager
+## Commands & Permissions
+
+| Command | Permission | Default | Description |
+| --- | --- | --- | --- |
+| `/job` | `advancedjobs.job` | `true` | Open the Jobs Manager form. |
 
 # How to use?
 - Open Jobs Manager by use command: /jobs then if you have a job you can see a manager form of your job. Or if you don't have any jobs, you can see a introduce form for choosing a job. When you done an Progress of your job, you will earn salary! (Money)
