@@ -44,7 +44,8 @@ final class JobForms{
 		private JobRegistry $jobs,
 		private JobService $service,
 		private ProgressStore $store,
-		private PluginTranslator $translator
+		private PluginTranslator $translator,
+		private bool $confirmQuit
 	){}
 
 	public function sendJobList(Player $player) : void{
@@ -72,7 +73,7 @@ final class JobForms{
 		$left = $progress->cooldownLeft(time());
 		$form = new SimpleForm(function(Player $player, ?string $button = null) use ($job) : void{
 			if($button === "toggle"){
-				if($this->store->get($player->getName(), $job->id)->active){
+				if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
 					$this->sendQuitConfirmation($player, $job);
 				}else{
 					$this->service->toggle($player, $job);

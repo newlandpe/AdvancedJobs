@@ -77,7 +77,7 @@ class Main extends PluginBase{
 			$listener->register(...),
 			$this->getLogger()
 		);
-		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, new JobForms($this->jobs, $service, $this->store, $this->translator), $this->translator));
+		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true)), $this->translator));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
 	}
