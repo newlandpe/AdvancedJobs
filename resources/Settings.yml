@@ -7,4 +7,4 @@ Debug-Worlds: []
 # - bw
 
 # Язык по умолчанию, если язык клиента игрока не поддерживается
-language: ru_RU
+language: en_US
