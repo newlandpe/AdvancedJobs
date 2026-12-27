@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LousWiteMC\AdvancedJobs;
+
+/** A player's state in one job. Kept after quitting, so limits cannot be reset by rejoining. */
+final class JobProgress{
+
+	public function __construct(
+		public bool $active = false,
+		public int $level = 0,
+		public int $experience = 0,
+		public float $earned = 0,
+		public int $blockedUntil = 0
+	){}
+
+	/**
+	 * Lifts an expired cooldown and returns the seconds still left.
+	 *
+	 * @phpstan-impure
+	 */
+	public function cooldownLeft(int $now) : int{
+		if($this->blockedUntil !== 0 && $now >= $this->blockedUntil){
+			$this->blockedUntil = 0;
+			$this->earned = 0;
+		}
+		return max(0, $this->blockedUntil - $now);
+	}
+
+	/** Applies the multiplier and the earning limit; returns the money to pay. */
+	public function earn(Job $job, float $base, int $now) : float{
+		if($this->cooldownLeft($now) > 0){
+			return 0;
+		}
+		$money = round($base * (1 + $job->multiplier($this->level) / 100), 2);
+		if($job->limit > 0){
+			$money = min($money, max(0.0, $job->limit - $this->earned));
+			$this->earned += $money;
+			if($this->earned >= $job->limit){
+				$this->blockedUntil = $now + $job->cooldown;
+			}
+		}
+		return $money;
+	}
+
+	/** Returns true if at least one level was gained. */
+	public function addExperience(Job $job, int $amount) : bool{
+		if($this->level >= $job->maxLevel){
+			return false;
+		}
+		$before = $this->level;
+		$this->experience += $amount;
+		while($this->level < $job->maxLevel && $this->experience >= ($need = $job->experienceFor($this->level))){
+			$this->experience -= $need;
+			$this->level++;
+		}
+		if($this->level >= $job->maxLevel){
+			$this->experience = 0;
+		}
+		return $this->level > $before;
+	}
+}
