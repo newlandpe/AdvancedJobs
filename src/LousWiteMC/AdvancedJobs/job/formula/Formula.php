@@ -112,10 +112,18 @@ final class Formula{
 				$node = new Binary("/", $node, $this->unary());
 			}elseif($this->eat("%")){
 				$node = new Binary("%", $node, $this->unary());
+			}elseif($this->isImplicitProduct()){
+				$node = new Binary("*", $node, $this->unary());
 			}else{
 				return $node;
 			}
 		}
+	}
+
+	/** A number directly before a name or "(" is multiplied by it: "2level", "3(level + 1)". */
+	private function isImplicitProduct() : bool{
+		$next = $this->tokens[$this->pos] ?? "";
+		return is_numeric($this->tokens[$this->pos - 1]) && ($next === "(" || ctype_alpha($next));
 	}
 
 	private function unary() : Node{
