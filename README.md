@@ -1,6 +1,4 @@
 # AdvancedJobs
-![](https://poggit.pmmp.io/shield.state/AdvancedJobs) ![](https://poggit.pmmp.io/shield.dl.total/AdvancedJobs)
-
 
 Advanced Jobs | PocketMine-MP Plugin - MCBE 1.16.200
 
