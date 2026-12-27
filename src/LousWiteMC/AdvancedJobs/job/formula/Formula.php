@@ -58,7 +58,16 @@ final class Formula{
 	}
 
 	private function run(string $source) : Node{
-		preg_match_all('/\d+(?:\.\d+)?|[a-z]+|\S/', strtolower($source), $matches);
+		/*
+		 *    +----------------------------------------------- integer or decimal: 2, 2.5
+		 *    |              +-------------------------------- leading dot: .5
+		 *    |              |     +-------------------------- exponent (optional): e3, e-2
+		 *    |              |     |               +---------- word: level, min
+		 *    |              |     |               |      +--- any other non-space char
+		 *    |              |     |               |      |
+		 * (?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|\S
+		 */
+		preg_match_all('/(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|[a-z]+|\S/u', strtolower($source), $matches);
 		$this->tokens = $matches[0];
 		$root = $this->sum();
 		if($this->pos !== count($this->tokens) ){
