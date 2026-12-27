@@ -18,5 +18,8 @@ max-jobs: 0
 # Whether actions in creative mode are rewarded
 allow-creative: false
 
+# Whether players are asked to confirm before quitting a job
+confirm-quit: true
+
 # Fallback language used when the player's client language is not available
 language: en_US
