@@ -1,5 +1,7 @@
 # AdvancedJobs
 
+[![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
+
 This plugin lets players on PocketMine-MP servers work as woodcutters, miners, builders, or killers. Each job tracks the player's progress and pays a salary through EconomyAPI when the goal is reached.
 
 ## Commands & Permissions
