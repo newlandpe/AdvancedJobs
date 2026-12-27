@@ -9,6 +9,7 @@ messages:
 
 menus:
   list_title: "Роботи сервера"
+  list_active: "✔ %job%"
   job_title: "Робота: %job%"
   job_content: "Опис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"
   job_limit: "Ліміт: %earned%/%limit%\nПісля досягнення ліміту робота не платитиме %minutes% хв."

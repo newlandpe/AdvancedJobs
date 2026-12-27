@@ -9,6 +9,7 @@ messages:
 
 menus:
   list_title: "Server jobs"
+  list_active: "✔ %job%"
   job_title: "Job: %job%"
   job_content: "Description: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
   job_limit: "Limit: %earned%/%limit%\nAfter reaching it, this job will not pay for %minutes% min."

@@ -42,8 +42,11 @@ final class JobListForm extends SimpleForm{
 		parent::__construct($onSelect);
 		$this->setTitle($translator->translateFor($player, "menus.list_title"));
 		foreach($jobs->getAll() as $job){
-			$active = $store->get($player->getName(), $job->id)->active;
-			$this->addButton($jobs->getText($job, "name", $player), $active ? self::IMAGE_TYPE_PATH : -1, $active ? "textures/ui/confirm" : "", $job->id);
+			$name = $jobs->getText($job, "name", $player);
+			if($store->get($player->getName(), $job->id)->active){
+				$name = $translator->translateFor($player, "menus.list_active", ["job" => $name]);
+			}
+			$this->addButton($name, label: $job->id);
 		}
 	}
 }
