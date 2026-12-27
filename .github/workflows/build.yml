@@ -21,6 +21,12 @@ jobs:
 
       - name: Build AdvancedJobs.phar
         uses: newlandpe/pmmp-phar-action@2e416a12c35c21cf28f2d018adcae33babd9bf87
+        with:
+          phpstan-deps: |
+            ACM-PocketMine-MP/EconomyAPI@main
+            AxolotlBucketLabs/BedrockEconomy@main
+            AxolotlBucketLabs/SimpleEconomy@main
+            AxolotlBucketLabs/EconomyProviderAPI@main
 
       - name: Upload PHAR artifact
         uses: actions/upload-artifact@v7
