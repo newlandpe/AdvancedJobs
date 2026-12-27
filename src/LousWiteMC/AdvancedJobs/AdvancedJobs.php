@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace LousWiteMC\AdvancedJobs;
 
 use jojoe77777\FormAPI\SimpleForm;
+use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
+use LousWiteMC\AdvancedJobs\economy\Payroll;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -20,8 +22,7 @@ class AdvancedJobs extends PluginBase{
 	private ProgressStore $store;
 	private PluginTranslator $translator;
 	private Config $settings;
-	/** @var object EconomyAPI instance */
-	private object $economy;
+	private Payroll $payroll;
 
 	protected function onEnable() : void{
 		foreach(["Jobs.yml", "Settings.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
@@ -33,11 +34,10 @@ class AdvancedJobs extends PluginBase{
 			$this->getDataFolder() . "languages",
 			defaultLocale: (string) $this->settings->get("language", "en_US")
 		);
-		$economy = $this->getServer()->getPluginManager()->getPlugin("EconomyAPI");
-		if($economy === null){
-			throw new \RuntimeException("EconomyAPI is required");
-		}
-		$this->economy = $economy;
+		$this->payroll = new Payroll(EconomyFactory::create(
+			$this->getServer()->getPluginManager(),
+			(string) $this->settings->get("economy", "auto")
+		));
 		$this->store = new ProgressStore(new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML));
 		$this->loadJobs();
 
@@ -125,8 +125,14 @@ class AdvancedJobs extends PluginBase{
 
 		$name = $this->getJobText($job, "name", $player);
 		if($money > 0){
-			$this->economy->addMoney($player, $money);
-			$player->sendPopup($this->translate($player, "messages.reward", ["job" => $name, "money" => $money]));
+			$this->payroll->pay($player, $money, function(bool $success, float $paid) use ($player, $job, $progress, $money, $name) : void{
+				if(!$success){
+					$progress->refund($job, $money);
+					$this->store->markDirty();
+				}elseif($paid > 0 && $player->isConnected()){
+					$player->sendPopup($this->translate($player, "messages.reward", ["job" => $name, "money" => $paid]));
+				}
+			});
 		}
 		if($leveledUp){
 			$player->sendMessage($this->translate($player, "messages.level_up", ["job" => $name, "level" => $progress->level]));

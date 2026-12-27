@@ -44,6 +44,14 @@ final class JobProgress{
 		return $money;
 	}
 
+	/** Takes back money that the economy refused to pay. */
+	public function refund(Job $job, float $money) : void{
+		$this->earned = max(0.0, $this->earned - $money);
+		if($this->earned < $job->limit){
+			$this->blockedUntil = 0;
+		}
+	}
+
 	/** Returns true if at least one level was gained. */
 	public function addExperience(Job $job, int $amount) : bool{
 		if($this->level >= $job->maxLevel){
