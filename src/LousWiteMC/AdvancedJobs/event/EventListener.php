@@ -9,7 +9,7 @@ use pocketmine\event\player\PlayerDeathEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\player\Player;
 use LousWiteMC\AdvancedJobs\AdvancedJobs;
-use pocketmine\block\{Wood, DiamondOre, IronOre, GoldOre, EmeraldOre, Stone, Cobblestone, RedstoneOre, CoalOre, LapisOre};
+use pocketmine\block\{BlockTypeIds, Wood, DiamondOre, IronOre, GoldOre, EmeraldOre, RedstoneOre, CoalOre, LapisOre};
 
 class EventListener implements Listener{
 
@@ -31,7 +31,7 @@ class EventListener implements Listener{
 					}
 				}
 			}
-		}elseif($block instanceof DiamondOre or $block instanceof IronOre or $block instanceof GoldOre or $block instanceof EmeraldOre or $block instanceof Stone or $block instanceof Cobblestone or $block instanceof RedstoneOre or $block instanceof CoalOre or $block instanceof LapisOre){
+		}elseif($block instanceof DiamondOre or $block instanceof IronOre or $block instanceof GoldOre or $block instanceof EmeraldOre or $block->getTypeId() === BlockTypeIds::STONE or $block->getTypeId() === BlockTypeIds::COBBLESTONE or $block instanceof RedstoneOre or $block instanceof CoalOre or $block instanceof LapisOre){
 			$debug = $this->plugin->debug($player);
 			if($debug == "true"){
 				if($this->plugin->hasJob($player)){
