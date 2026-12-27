@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LousWiteMC\AdvancedJobs;
+
+/** A job as described in Jobs.yml. */
+final class Job{
+
+	/** @param list<JobAction> $actions */
+	private function __construct(
+		public readonly string $id,
+		public readonly ?string $name,
+		public readonly ?string $information,
+		public readonly int $maxLevel,
+		private mixed $experienceSpec,
+		private mixed $multiplierSpec,
+		public readonly float $limit,
+		public readonly int $cooldown,
+		public readonly array $actions
+	){}
+
+	/** @param mixed[] $data */
+	public static function fromArray(string $id, array $data) : self{
+		if(!is_array($data["actions"] ?? null) || $data["actions"] === []){
+			throw new \InvalidArgumentException("A job needs a non-empty 'actions' list");
+		}
+		$actions = [];
+		foreach($data["actions"] as $action){
+			if(!is_array($action)){
+				throw new \InvalidArgumentException("Each action must be a section");
+			}
+			$actions[] = JobAction::fromArray($action);
+		}
+		$job = new self(
+			$id,
+			isset($data["name"]) ? (string) $data["name"] : null,
+			isset($data["information"]) ? (string) $data["information"] : null,
+			max(0, (int) ($data["max-level"] ?? 5)),
+			$data["experience-per-level"] ?? 500,
+			$data["multiplier"] ?? 0,
+			max(0.0, (float) ($data["limit"] ?? 0)),
+			max(0, (int) ($data["cooldown"] ?? 30)) * 60,
+			$actions
+		);
+		//fail on load rather than in the middle of the game
+		for($level = 0; $level <= $job->maxLevel; $level++){
+			$job->experienceFor($level);
+			$job->multiplier($level);
+		}
+		return $job;
+	}
+
+	/** Experience needed to advance from the given level. */
+	public function experienceFor(int $level) : int{
+		return max(1, (int) round(Formula::value($this->experienceSpec, $level)));
+	}
+
+	/** Money bonus at the given level, in percent. */
+	public function multiplier(int $level) : float{
+		return max(-100.0, Formula::value($this->multiplierSpec, $level));
+	}
+}
