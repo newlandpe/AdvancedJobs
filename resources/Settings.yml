@@ -4,7 +4,7 @@
 # Set to [] to allow all worlds
 disabled-worlds: []
 # - lobby
-# - bw
+# - bedwars
 
 # How many jobs a player may have at once (0 = no limit)
 max-jobs: 0
