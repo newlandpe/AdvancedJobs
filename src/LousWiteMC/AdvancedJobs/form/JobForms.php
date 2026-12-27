@@ -47,73 +47,36 @@ final class JobForms{
 	){}
 
 	public function sendJobList(Player $player) : void{
-		$title = $this->translator->translateFor($player, "menus.list_title");
-		$form = new JobListForm($title, function(Player $player, ?string $id = null) : void{
+		$player->sendForm(new JobListForm($player, $this->jobs, $this->store, $this->translator, function(Player $player, ?string $id = null) : void{
 			$job = $id === null ? null : $this->jobs->get($id);
 			if($job !== null){
 				$this->sendJobInfo($player, $job);
 			}
-		});
-		foreach($this->jobs->getAll() as $job){
-			$active = $this->store->get($player->getName(), $job->id)->active;
-			$form->addJob($job->id, $this->jobs->getText($job, "name", $player), $active);
-		}
-		$player->sendForm($form);
+		}));
 	}
 
 	private function sendJobInfo(Player $player, Job $job) : void{
 		$progress = $this->store->get($player->getName(), $job->id);
-		$left = $progress->cooldownLeft(time());
-		$content = $this->translator->translateFor($player, "menus.job_content", [
-			"info" => $this->jobs->getText($job, "information", $player),
-			"level" => $progress->level,
-			"max_level" => $job->maxLevel,
-			"multiplier" => round($job->multiplier($progress->level), 2),
-			"experience" => $progress->level >= $job->maxLevel ? "-" : $progress->experience . "/" . $job->experienceFor($progress->level)
-		]);
-		if($job->limit > 0){
-			$content .= "\n\n" . $this->translator->translateFor($player, "menus.job_limit", [
-				"earned" => round($progress->earned, 2),
-				"limit" => $job->limit,
-				"minutes" => intdiv($job->cooldown, 60)
-			]);
-			if($left > 0){
-				$content .= "\n" . $this->translator->translateFor($player, "menus.job_blocked", ["minutes" => (int) ceil($left / 60)]);
-			}
-		}
-		$form = new JobInfoForm(
-			$this->translator->translateFor($player, "menus.job_title", ["job" => $this->jobs->getText($job, "name", $player)]),
-			$content,
-			$this->translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"),
-			$this->translator->translateFor($player, "menus.back_button"),
-			function(Player $player, ?string $button = null) use ($job) : void{
-				if($button === JobInfoForm::TOGGLE){
-					if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
-						$this->sendQuitConfirmation($player, $job);
-					}else{
-						$this->service->toggle($player, $job);
-					}
-				}elseif($button === JobInfoForm::BACK){
-					$this->sendJobList($player);
+		$player->sendForm(new JobInfoForm($player, $job, $progress, $this->jobs, $this->translator, function(Player $player, ?string $button = null) use ($job) : void{
+			if($button === JobInfoForm::TOGGLE){
+				if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
+					$this->sendQuitConfirmation($player, $job);
+				}else{
+					$this->service->toggle($player, $job);
 				}
+			}elseif($button === JobInfoForm::BACK){
+				$this->sendJobList($player);
 			}
-		);
-		$player->sendForm($form);
+		}));
 	}
 
 	private function sendQuitConfirmation(Player $player, Job $job) : void{
-		$player->sendForm(new QuitConfirmForm(
-			$this->translator->translateFor($player, "menus.quit_title"),
-			$this->translator->translateFor($player, "menus.quit_content", ["job" => $this->jobs->getText($job, "name", $player)]),
-			$this->translator->translateFor($player, "menus.quit_button"),
-			$this->translator->translateFor($player, "menus.back_button"),
-			function(Player $player, bool $confirmed) use ($job) : void{
-				if(!$confirmed){
-					$this->sendJobInfo($player, $job);
-				}elseif($this->store->get($player->getName(), $job->id)->active){
-					$this->service->toggle($player, $job);
-				}
+		$player->sendForm(new QuitConfirmForm($player, $job, $this->jobs, $this->translator, function(Player $player, bool $confirmed) use ($job) : void{
+			if(!$confirmed){
+				$this->sendJobInfo($player, $job);
+			}elseif($this->store->get($player->getName(), $job->id)->active){
+				$this->service->toggle($player, $job);
 			}
-		));
+		}));
 	}
 }

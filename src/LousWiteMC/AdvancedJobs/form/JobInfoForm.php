@@ -28,6 +28,10 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\form;
 
+use LousWiteMC\AdvancedJobs\job\Job;
+use LousWiteMC\AdvancedJobs\job\JobRegistry;
+use LousWiteMC\AdvancedJobs\progress\JobProgress;
+use Newlandpe\Language\PluginTranslator;
 use jojoe77777\FormAPI\SimpleForm;
 use pocketmine\player\Player;
 
@@ -38,11 +42,31 @@ final class JobInfoForm extends SimpleForm{
 	public const BACK = "back";
 
 	/** @param \Closure(Player, ?string) : void $onSelect receives TOGGLE, BACK, or null if the window was closed */
-	public function __construct(string $title, string $content, string $toggleText, string $backText, \Closure $onSelect){
+	public function __construct(Player $player, Job $job, JobProgress $progress, JobRegistry $jobs, PluginTranslator $translator, \Closure $onSelect){
 		parent::__construct($onSelect);
-		$this->setTitle($title);
+		$this->setTitle($translator->translateFor($player, "menus.job_title", ["job" => $jobs->getText($job, "name", $player)]));
+
+		$content = $translator->translateFor($player, "menus.job_content", [
+			"info" => $jobs->getText($job, "information", $player),
+			"level" => $progress->level,
+			"max_level" => $job->maxLevel,
+			"multiplier" => round($job->multiplier($progress->level), 2),
+			"experience" => $progress->level >= $job->maxLevel ? "-" : $progress->experience . "/" . $job->experienceFor($progress->level)
+		]);
+		if($job->limit > 0){
+			$content .= "\n\n" . $translator->translateFor($player, "menus.job_limit", [
+				"earned" => round($progress->earned, 2),
+				"limit" => $job->limit,
+				"minutes" => intdiv($job->cooldown, 60)
+			]);
+			$left = $progress->cooldownLeft(time());
+			if($left > 0){
+				$content .= "\n" . $translator->translateFor($player, "menus.job_blocked", ["minutes" => (int) ceil($left / 60)]);
+			}
+		}
 		$this->setContent($content);
-		$this->addButton($toggleText, self::IMAGE_TYPE_PATH, "textures/ui/confirm", self::TOGGLE);
-		$this->addButton($backText, self::IMAGE_TYPE_PATH, "textures/ui/arrow_left", self::BACK);
+
+		$this->addButton($translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"), self::IMAGE_TYPE_PATH, "textures/ui/confirm", self::TOGGLE);
+		$this->addButton($translator->translateFor($player, "menus.back_button"), self::IMAGE_TYPE_PATH, "textures/ui/arrow_left", self::BACK);
 	}
 }

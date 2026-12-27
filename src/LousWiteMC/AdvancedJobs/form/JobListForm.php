@@ -28,6 +28,9 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\form;
 
+use LousWiteMC\AdvancedJobs\job\JobRegistry;
+use LousWiteMC\AdvancedJobs\progress\ProgressStore;
+use Newlandpe\Language\PluginTranslator;
 use jojoe77777\FormAPI\SimpleForm;
 use pocketmine\player\Player;
 
@@ -35,12 +38,12 @@ use pocketmine\player\Player;
 final class JobListForm extends SimpleForm{
 
 	/** @param \Closure(Player, ?string) : void $onSelect receives the job ID, or null if the window was closed */
-	public function __construct(string $title, \Closure $onSelect){
+	public function __construct(Player $player, JobRegistry $jobs, ProgressStore $store, PluginTranslator $translator, \Closure $onSelect){
 		parent::__construct($onSelect);
-		$this->setTitle($title);
-	}
-
-	public function addJob(string $id, string $name, bool $active) : void{
-		$this->addButton($name, $active ? self::IMAGE_TYPE_PATH : -1, $active ? "textures/ui/confirm" : "", $id);
+		$this->setTitle($translator->translateFor($player, "menus.list_title"));
+		foreach($jobs->getAll() as $job){
+			$active = $store->get($player->getName(), $job->id)->active;
+			$this->addButton($jobs->getText($job, "name", $player), $active ? self::IMAGE_TYPE_PATH : -1, $active ? "textures/ui/confirm" : "", $job->id);
+		}
 	}
 }

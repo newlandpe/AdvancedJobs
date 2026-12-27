@@ -28,6 +28,9 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\form;
 
+use LousWiteMC\AdvancedJobs\job\Job;
+use LousWiteMC\AdvancedJobs\job\JobRegistry;
+use Newlandpe\Language\PluginTranslator;
 use jojoe77777\FormAPI\ModalForm;
 use pocketmine\player\Player;
 
@@ -35,12 +38,12 @@ use pocketmine\player\Player;
 final class QuitConfirmForm extends ModalForm{
 
 	/** @param \Closure(Player, bool) : void $onAnswer is not called if the window was closed */
-	public function __construct(string $title, string $content, string $quitText, string $backText, \Closure $onAnswer){
+	public function __construct(Player $player, Job $job, JobRegistry $jobs, PluginTranslator $translator, \Closure $onAnswer){
 		parent::__construct($onAnswer);
-		$this->setTitle($title);
-		$this->setContent($content);
-		$this->setButton1($quitText);
-		$this->setButton2($backText);
+		$this->setTitle($translator->translateFor($player, "menus.quit_title"));
+		$this->setContent($translator->translateFor($player, "menus.quit_content", ["job" => $jobs->getText($job, "name", $player)]));
+		$this->setButton1($translator->translateFor($player, "menus.quit_button"));
+		$this->setButton2($translator->translateFor($player, "menus.back_button"));
 	}
 
 	/** @param mixed $data */
