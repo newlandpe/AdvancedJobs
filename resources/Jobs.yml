@@ -5,29 +5,23 @@
 # Есть 4 вида профессий (Job-Type): killer, wood-cutter, miner, builder
 # Current-Salary - это заработанные деньги, когда игрок завершает прогресс!
 # More-Money-Per-Level будет добавляться к текущей зарплате (Current-Salary), когда игрок завершает прогресс
+# Названия и описания профессий задаются в languages/*.yml по номеру (jobs.<номер>).
+# Для своей профессии можно указать Name и Information прямо здесь.
 # Посмотрите на пример:
 1:
-  Name: "Дровосек"
   Job-Type: "wood-cutter"
-  Information: "Вырубай леса, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 15000
   More-Money-Per-Level: 2250
 2:
-  Name: "Убийца"
   Job-Type: "killer"
-  Information: "Убивайте кого-нибудь, чтобы получать деньги."
   Current-Salary: 1500
   More-Money-Per-Level: 2250
 3:
-  Name: "Шахтёр"
   Job-Type: "miner"
-  Information: "Идите в шахту, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 15000
   More-Money-Per-Level: 2250
 4:
-  Name: "Строитель"
   Job-Type: "builder"
-  Information: "Займитесь строительством, чтобы улучшить свой прогресс и получать больше денег!"
   Current-Salary: 10000
   More-Money-Per-Level: 2250
 ...
