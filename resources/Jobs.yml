@@ -10,10 +10,7 @@
 # limit                 money the job can pay before it pauses (0 = no limit)
 # cooldown              pause in minutes; only money is paused, XP is still earned
 # actions               list of rules; the first matching one is used
-#   trigger: block-break, block-place, interact, item-use, consume, craft, kill,
-#            or the full class name of any event that has getPlayer(), e.g.
-#            pocketmine\event\player\PlayerJumpEvent
-#            (targets come from getBlock() or getItem(); use "*" if it has neither)
+#   trigger: block-break, block-place, interact, item-use, consume, craft or kill
 #   targets: names such as stone, oak_log, diamond_sword, zombie, player
 #            "*" matches anything, wildcards work: "*_ore"
 #   exclude: names that never count

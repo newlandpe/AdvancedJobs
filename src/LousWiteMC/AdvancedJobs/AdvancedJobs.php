@@ -10,7 +10,6 @@ use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
-use pocketmine\plugin\PluginException;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\Config;
 
@@ -63,7 +62,7 @@ class AdvancedJobs extends PluginBase{
 					$listener->register($action->trigger);
 				}
 				$this->jobs[$job->id] = $job;
-			}catch(\InvalidArgumentException | PluginException $e){
+			}catch(\InvalidArgumentException $e){
 				$this->getLogger()->error("Jobs.yml: job '$id' skipped: " . $e->getMessage());
 			}
 		}
