@@ -11,7 +11,7 @@ commands:
   job:
     usage: /job
     description: "Open the Jobs Manager form."
-    permission: advancedjobs.job
+    permission: advancedjobs.command.job
 permissions:
-  advancedjobs.job:
+  advancedjobs.command.job:
     default: true
