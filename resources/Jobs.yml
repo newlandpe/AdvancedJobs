@@ -1,27 +1,110 @@
-﻿---
-# Job definitions for AdvancedJobs
+---
+# Job definitions for AdvancedJobs. The section key is the job ID.
+#
+# name, information     optional; otherwise taken from languages/*.yml (jobs.<id>)
+# max-level             highest level; players start at level 0
+# experience-per-level  XP needed for the next level
+# multiplier            money bonus in percent
+#   Both accept a number, a list (one value per level: [0, 5, 15]) or a formula
+#   that may use "level": "500 + level * 250", "min(level * 5, 20)", "100 * 1.5 ^ level"
+# limit                 money the job can pay before it pauses (0 = no limit)
+# cooldown              pause in minutes; only money is paused, XP is still earned
+# actions               list of rules; the first matching one is used
+#   trigger: block-break, block-place, interact, item-use, consume, craft or kill
+#   targets: names such as stone, oak_log, diamond_sword, zombie, player
+#            "*" matches anything, wildcards work: "*_ore"
+#   exclude: names that never count
+#   ripe:    true counts only fully grown crops
+#   money, experience: reward for one action
 
-# Please add jobs in order: 1, 2, 3, 4, 5 and so on
-# There are 4 job types (Job-Type): killer, wood-cutter, miner, builder
-# Current-Salary is the money earned when a player completes the progress
-# More-Money-Per-Level is added to Current-Salary each time the player completes the progress
-# Job names and descriptions are set in languages/*.yml by job number (jobs.<number>)
-# For a custom job, you can set Name and Information right here
-# See the example:
-1:
-  Job-Type: "wood-cutter"
-  Current-Salary: 15000
-  More-Money-Per-Level: 2250
-2:
-  Job-Type: "killer"
-  Current-Salary: 1500
-  More-Money-Per-Level: 2250
-3:
-  Job-Type: "miner"
-  Current-Salary: 15000
-  More-Money-Per-Level: 2250
-4:
-  Job-Type: "builder"
-  Current-Salary: 10000
-  More-Money-Per-Level: 2250
+woodcutter:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-break
+      targets: ["*_log", "*_wood", "crimson_stem", "crimson_hyphae", "warped_stem", "warped_hyphae"]
+      money: 5
+      experience: 5
+
+miner:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-break
+      targets: ["*_ore"]
+      money: 15
+      experience: 10
+    - trigger: block-break
+      targets: [stone, cobblestone, deepslate, cobbled_deepslate]
+      money: 2
+      experience: 1
+
+killer:
+  max-level: 5
+  experience-per-level: "200 + level * 100"
+  multiplier: [0, 5, 10, 20, 30, 50]
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: kill
+      targets: [player]
+      money: 100
+      experience: 20
+
+mob-killer:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: kill
+      targets: ["*"]
+      exclude: [player]
+      money: 20
+      experience: 10
+
+builder:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-place
+      targets: ["*"]
+      exclude: ["*_sapling"]
+      money: 2
+      experience: 1
+
+arborist:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-place
+      targets: ["*_sapling"]
+      money: 10
+      experience: 10
+
+farmer:
+  max-level: 5
+  experience-per-level: 500
+  multiplier: "level * 5"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-break
+      targets: [wheat, carrots, potatoes, beetroots, nether_wart]
+      ripe: true
+      money: 5
+      experience: 5
 ...

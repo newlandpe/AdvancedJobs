@@ -1,10 +1,16 @@
-﻿# Configuration for AdvancedJobs
+# Configuration for AdvancedJobs
 
 # Worlds where jobs are disabled: players cannot make progress there
 # Set to [] to allow all worlds
 Debug-Worlds: []
 # - lobby
 # - bw
+
+# How many jobs a player may have at once (0 = no limit)
+max-jobs: 0
+
+# Whether actions in creative mode are rewarded
+allow-creative: false
 
 # Fallback language used when the player's client language is not available
 language: en_US

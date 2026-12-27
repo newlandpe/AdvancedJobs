@@ -1,37 +1,41 @@
 messages:
   command_only_for_players: "Please use this command in-game."
-  no_permission: "You do not have permission to run this command."
-  joined: "You have successfully joined the job %job%!\nUse /job to see the details and your progress!"
-  quit: "You have successfully quit your job!"
-  work_progress: "Job progress: %progress%/%next_progress%"
-  work_done: "You have successfully completed your task! Your salary: %salary%$\nUse /job to see your new progress!"
-  kill_reward: "+%money%$ for your job!"
+  joined: "You have joined the job %job%!"
+  quit: "You have quit the job %job%."
+  too_many_jobs: "You cannot have more than %max% jobs at once."
+  reward: "%job%: +%money%$"
+  level_up: "%job%: you reached level %level%!"
+  limit_reached: "%job%: limit reached. This job will not pay for %minutes% min."
 
 menus:
-  intro_title: "Jobs Manager"
-  intro_content: "You do not have a job!\nJoin one now to earn money by mining, fighting players and more…"
-  intro_button: "Want to get a job?"
-  manager_title: "Jobs Manager"
-  manager_content: "Your job: %job%\nProgress: %progress%/%next_progress%\n\nWhat to do: %info%"
-  manager_button: "Want to quit?"
-  choose_title: "Jobs Manager"
-  choose_content: "Choose the job you want to take"
-  choose_dropdown: "\nSelect a vacancy from the list:"
-  quit_title: "Jobs Manager"
-  quit_content: "Are you sure you want to quit the job %job%?\nYour current progress will be reset!"
-  yes_button: "Yes"
-  no_button: "No, I changed my mind"
+  list_title: "Server jobs"
+  job_title: "Job: %job%"
+  job_content: "Description: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
+  job_limit: "Limit: %earned%/%limit%\nAfter reaching it, this job will not pay for %minutes% min."
+  job_blocked: "Paused: %minutes% min. left"
+  join_button: "Join"
+  quit_button: "Quit"
+  back_button: "Back"
 
 jobs:
-  1:
+  woodcutter:
     name: "Woodcutter"
-    information: "Chop down trees to make progress and earn more money!"
-  2:
-    name: "Assassin"
-    information: "Kill other players to earn money."
-  3:
+    information: "Chop down trees and earn money."
+  miner:
     name: "Miner"
-    information: "Go mining to make progress and earn more money!"
-  4:
+    information: "Mine stone and ores."
+  killer:
+    name: "Assassin"
+    information: "Kill other players."
+  mob-killer:
+    name: "Mob Hunter"
+    information: "Kill mobs."
+  builder:
     name: "Builder"
-    information: "Build things to make progress and earn more money!"
+    information: "Place blocks."
+  arborist:
+    name: "Arborist"
+    information: "Plant saplings."
+  farmer:
+    name: "Farmer"
+    information: "Harvest fully grown crops."

@@ -1,37 +1,41 @@
 messages:
-  command_only_for_players: "Цю команду можна використати лише в грі."
-  no_permission: "У вас немає дозволу на цю команду."
-  joined: "Ви успішно влаштувалися на роботу %job%!\nВикористовуйте /job, щоб переглянути інформацію та прогрес!"
-  quit: "Ви успішно звільнилися з роботи!"
-  work_progress: "Прогрес роботи: %progress%/%next_progress%"
-  work_done: "Ви успішно виконали завдання! Ваша зарплата: %salary%$\nВикористовуйте /job, щоб переглянути новий прогрес!"
-  kill_reward: "+%money%$ за роботу!"
+  command_only_for_players: "Використовуйте цю команду в грі."
+  joined: "Ви влаштувалися на роботу %job%!"
+  quit: "Ви звільнилися з роботи %job%."
+  too_many_jobs: "Не можна мати більше ніж %max% робіт одночасно."
+  reward: "%job%: +%money%$"
+  level_up: "%job%: ви досягли рівня %level%!"
+  limit_reached: "%job%: ліміт вичерпано. Ця робота не платитиме %minutes% хв."
 
 menus:
-  intro_title: "Менеджер з роботи"
-  intro_content: "Ви не маєте роботи!\nВлаштуйтеся зараз, щоб заробляти гроші видобутком у шахті, боями з гравцями тощо…"
-  intro_button: "Бажаєте влаштуватися на роботу?"
-  manager_title: "Менеджер з роботи"
-  manager_content: "Ваша робота: %job%\nПрогрес виконання: %progress%/%next_progress%\n\nЩо потрібно робити: %info%"
-  manager_button: "Бажаєте звільнитися?"
-  choose_title: "Менеджер з роботи"
-  choose_content: "Оберіть роботу, на яку хочете влаштуватися"
-  choose_dropdown: "\nОберіть вакансію зі списку:"
-  quit_title: "Менеджер з роботи"
-  quit_content: "Ви впевнені, що хочете звільнитися з роботи %job%?\nВаш поточний прогрес буде скинуто!"
-  yes_button: "Так"
-  no_button: "Ні, я передумав"
+  list_title: "Роботи сервера"
+  job_title: "Робота: %job%"
+  job_content: "Опис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"
+  job_limit: "Ліміт: %earned%/%limit%\nПісля досягнення ліміту робота не платитиме %minutes% хв."
+  job_blocked: "Пауза: залишилося %minutes% хв."
+  join_button: "Влаштуватися"
+  quit_button: "Звільнитися"
+  back_button: "Назад"
 
 jobs:
-  1:
-    name: "Лісоруб"
-    information: "Рубайте дерева, щоб просуватися та заробляти більше грошей!"
-  2:
-    name: "Убивця"
-    information: "Убивайте інших гравців, щоб отримувати гроші."
-  3:
+  woodcutter:
+    name: "Дроворуб"
+    information: "Рубайте дерева та заробляйте гроші."
+  miner:
     name: "Шахтар"
-    information: "Ідіть у шахту, щоб просуватися та заробляти більше грошей!"
-  4:
+    information: "Добувайте камінь і руду."
+  killer:
+    name: "Кілер"
+    information: "Вбивайте інших гравців."
+  mob-killer:
+    name: "Мисливець на мобів"
+    information: "Вбивайте мобів."
+  builder:
     name: "Будівельник"
-    information: "Будуйте, щоб просуватися та заробляти більше грошей!"
+    information: "Ставте блоки."
+  arborist:
+    name: "Арборист"
+    information: "Саджайте саджанці."
+  farmer:
+    name: "Фермер"
+    information: "Збирайте дозрілий урожай."
