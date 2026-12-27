@@ -41,9 +41,9 @@ final class MenuIcons{
 	public static function fromConfig(mixed $config) : self{
 		$config = is_array($config) ? $config : [];
 		return new self(
-			ButtonIcon::fromString((string) ($config["join"] ?? "textures/ui/confirm")),
-			ButtonIcon::fromString((string) ($config["quit"] ?? "textures/ui/cancel")),
-			ButtonIcon::fromString((string) ($config["back"] ?? "textures/ui/arrow_left"))
+			ButtonIcon::fromString((string) ($config["join"] ?? "")),
+			ButtonIcon::fromString((string) ($config["quit"] ?? "")),
+			ButtonIcon::fromString((string) ($config["back"] ?? ""))
 		);
 	}
 }
