@@ -67,7 +67,7 @@ class EventListener implements Listener{
 						if($debug == "true"){
 							if($this->plugin->getJob($player) == "killer"){
 								$jobId = $this->plugin->getJobID($player);
-								$money = $this->plugin->jobs->get($jobId)["Salary"];
+								$money = $this->plugin->jobs->get($jobId)["Current-Salary"];
 								$player->sendPopup("+{$money}$ For Job!");
 								$this->plugin->money->addMoney($player, $money);
 							}
