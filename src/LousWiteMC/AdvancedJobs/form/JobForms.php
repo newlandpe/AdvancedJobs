@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\form;
 
+use jojoe77777\FormAPI\ModalForm;
 use jojoe77777\FormAPI\SimpleForm;
 use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
@@ -71,7 +72,11 @@ final class JobForms{
 		$left = $progress->cooldownLeft(time());
 		$form = new SimpleForm(function(Player $player, ?string $button = null) use ($job) : void{
 			if($button === "toggle"){
-				$this->service->toggle($player, $job);
+				if($this->store->get($player->getName(), $job->id)->active){
+					$this->sendQuitConfirmation($player, $job);
+				}else{
+					$this->service->toggle($player, $job);
+				}
 			}elseif($button === "back"){
 				$this->sendJobList($player);
 			}
@@ -98,6 +103,34 @@ final class JobForms{
 		$form->setContent($content);
 		$form->addButton($this->translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"), SimpleForm::IMAGE_TYPE_PATH, "textures/ui/confirm", "toggle");
 		$form->addButton($this->translator->translateFor($player, "menus.back_button"), SimpleForm::IMAGE_TYPE_PATH, "textures/ui/arrow_left", "back");
+		$player->sendForm($form);
+	}
+
+	private function sendQuitConfirmation(Player $player, Job $job) : void{
+		$onResponse = function(Player $player, ?bool $confirmed = null) use ($job) : void{
+			if($confirmed === null){
+				return; //the window was closed
+			}
+			if(!$confirmed){
+				$this->sendJobInfo($player, $job);
+			}elseif($this->store->get($player->getName(), $job->id)->active){
+				$this->service->toggle($player, $job);
+			}
+		};
+		//FormAPI rejects the null sent when a player closes the window, which would log a critical error
+		$form = new class($onResponse) extends ModalForm{
+			/** @param mixed $data */
+			public function processData(&$data) : void{
+				if($data !== null){
+					parent::processData($data);
+				}
+			}
+		};
+		$name = $this->jobs->getText($job, "name", $player);
+		$form->setTitle($this->translator->translateFor($player, "menus.quit_title"));
+		$form->setContent($this->translator->translateFor($player, "menus.quit_content", ["job" => $name]));
+		$form->setButton1($this->translator->translateFor($player, "menus.quit_button"));
+		$form->setButton2($this->translator->translateFor($player, "menus.back_button"));
 		$player->sendForm($form);
 	}
 }
