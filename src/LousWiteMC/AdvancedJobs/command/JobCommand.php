@@ -82,39 +82,44 @@ final class JobCommand extends Command implements PluginOwned{
 		}
 
 		match($action){
-			"info" => $this->forms->sendJobInfo($sender, $job),
-			"join" => $this->join($sender, $job),
-			"quit" => $this->quit($sender, $job)
+			"info" => $this->sendJobDetails($sender, $job),
+			"join" => $this->service->join($sender, $job),
+			"quit" => $this->service->quit($sender, $job)
 		};
 		return true;
 	}
 
 	private function sendJobNames(Player $player) : void{
-		$lines = [$this->translator->translateFor($player, "menus.list_title")];
+		$lines = [$this->translator->translateFor($player, "messages.list_title")];
 		foreach($this->jobs->getAll() as $job){
-			$name = $this->jobs->getText($job, "name", $player);
-			if($this->store->get($player->getName(), $job->id)->active){
-				$name = $this->translator->translateFor($player, "menus.list_active", ["job" => $name]);
-			}
-			$lines[] = $this->translator->translateFor($player, "messages.list_entry", ["job" => $name, "id" => $job->id]);
+			$key = $this->store->get($player->getName(), $job->id)->active ? "messages.list_entry_active" : "messages.list_entry";
+			$lines[] = $this->translator->translateFor($player, $key, ["job" => $this->jobs->getText($job, "name", $player), "id" => $job->id]);
 		}
 		$player->sendMessage(implode("\n", $lines));
 	}
 
-	private function join(Player $player, Job $job) : void{
-		if($this->store->get($player->getName(), $job->id)->active){
-			$player->sendMessage($this->translator->translateFor($player, "messages.already_joined", ["job" => $this->jobs->getText($job, "name", $player)]));
-			return;
+	private function sendJobDetails(Player $player, Job $job) : void{
+		$progress = $this->store->get($player->getName(), $job->id);
+		$lines = [$this->translator->translateFor($player, "messages.info", [
+			"job" => $this->jobs->getText($job, "name", $player),
+			"info" => $this->jobs->getText($job, "information", $player),
+			"level" => $progress->level,
+			"max_level" => $job->maxLevel,
+			"multiplier" => round($job->multiplier($progress->level), 2),
+			"experience" => $progress->level >= $job->maxLevel ? "-" : $progress->experience . "/" . $job->experienceFor($progress->level)
+		])];
+		if($job->limit > 0){
+			$lines[] = $this->translator->translateFor($player, "messages.info_limit", [
+				"earned" => round($progress->earned, 2),
+				"limit" => $job->limit,
+				"minutes" => intdiv($job->cooldown, 60)
+			]);
+			$left = $progress->cooldownLeft(time());
+			if($left > 0){
+				$lines[] = $this->translator->translateFor($player, "messages.info_blocked", ["minutes" => (int) ceil($left / 60)]);
+			}
 		}
-		$this->service->toggle($player, $job);
-	}
-
-	private function quit(Player $player, Job $job) : void{
-		if(!$this->store->get($player->getName(), $job->id)->active){
-			$player->sendMessage($this->translator->translateFor($player, "messages.not_joined", ["job" => $this->jobs->getText($job, "name", $player)]));
-			return;
-		}
-		$this->forms->quit($player, $job);
+		$player->sendMessage(implode("\n", $lines));
 	}
 
 	public function getOwningPlugin() : Main{

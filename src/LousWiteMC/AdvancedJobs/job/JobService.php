@@ -99,14 +99,41 @@ final class JobService{
 	}
 
 	public function toggle(Player $player, Job $job) : void{
+		if($this->store->get($player->getName(), $job->id)->active){
+			$this->quit($player, $job);
+		}else{
+			$this->join($player, $job);
+		}
+	}
+
+	public function join(Player $player, Job $job) : void{
 		$progress = $this->store->get($player->getName(), $job->id);
+		if($progress->active){
+			$this->notify($player, $job, "messages.already_joined");
+			return;
+		}
 		$max = (int) $this->settings->get("max-jobs", 0);
-		if(!$progress->active && $max > 0 && $this->store->countActive($player->getName(), array_keys($this->jobs->getAll())) >= $max){
+		if($max > 0 && $this->store->countActive($player->getName(), array_keys($this->jobs->getAll())) >= $max){
 			$player->sendMessage($this->translator->translateFor($player, "messages.too_many_jobs", ["max" => $max]));
 			return;
 		}
-		$progress->active = !$progress->active;
+		$progress->active = true;
 		$this->store->markDirty();
-		$player->sendMessage($this->translator->translateFor($player, $progress->active ? "messages.joined" : "messages.quit", ["job" => $this->jobs->getText($job, "name", $player)]));
+		$this->notify($player, $job, "messages.joined");
+	}
+
+	public function quit(Player $player, Job $job) : void{
+		$progress = $this->store->get($player->getName(), $job->id);
+		if(!$progress->active){
+			$this->notify($player, $job, "messages.not_joined");
+			return;
+		}
+		$progress->active = false;
+		$this->store->markDirty();
+		$this->notify($player, $job, "messages.quit");
+	}
+
+	private function notify(Player $player, Job $job, string $key) : void{
+		$player->sendMessage($this->translator->translateFor($player, $key, ["job" => $this->jobs->getText($job, "name", $player)]));
 	}
 }
