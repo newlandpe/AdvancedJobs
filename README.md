@@ -12,7 +12,7 @@ This plugin lets players on PocketMine-MP servers work as woodcutters, miners, b
 
 ## Languages
 
-The plugin ships with `en_US`, `uk_UA` and `ru_RU`. Messages follow the player's client language; `language` in `Settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
+The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `Settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
 
 # How to use?
 - Open Jobs Manager by use command: /jobs then if you have a job you can see a manager form of your job. Or if you don't have any jobs, you can see a introduce form for choosing a job. When you done an Progress of your job, you will earn salary! (Money)
