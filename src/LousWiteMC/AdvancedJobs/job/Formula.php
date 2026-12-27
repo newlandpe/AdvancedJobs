@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\job;
 
 /**
  * Safe evaluator for config formulas such as "500 + level * 250" (no eval()).

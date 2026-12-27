@@ -26,8 +26,9 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\listener;
 
+use LousWiteMC\AdvancedJobs\Main;
 use pocketmine\block\Block;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\block\BlockPlaceEvent;

@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\listener;
 
 use pocketmine\block\Block;
 use pocketmine\block\VanillaBlocks;

@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\progress;
 
 use pocketmine\utils\Config;
 

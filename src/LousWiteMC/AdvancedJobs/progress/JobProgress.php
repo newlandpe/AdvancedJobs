@@ -26,7 +26,9 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\progress;
+
+use LousWiteMC\AdvancedJobs\job\Job;
 
 /** A player's state in one job. Kept after quitting, so limits cannot be reset by rejoining. */
 final class JobProgress{

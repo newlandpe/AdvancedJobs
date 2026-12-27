@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs;
+namespace LousWiteMC\AdvancedJobs\job;
 
 /** One rule of a job: which trigger and targets pay how much. */
 final class JobAction{
