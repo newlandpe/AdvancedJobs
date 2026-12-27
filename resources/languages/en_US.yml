@@ -13,6 +13,8 @@ menus:
   job_content: "Description: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
   job_limit: "Limit: %earned%/%limit%\nAfter reaching it, this job will not pay for %minutes% min."
   job_blocked: "Paused: %minutes% min. left"
+  quit_title: "Quit the job?"
+  quit_content: "Are you sure you want to quit the %job% job?"
   join_button: "Join"
   quit_button: "Quit"
   back_button: "Back"

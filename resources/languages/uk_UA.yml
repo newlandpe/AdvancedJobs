@@ -13,6 +13,8 @@ menus:
   job_content: "Опис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"
   job_limit: "Ліміт: %earned%/%limit%\nПісля досягнення ліміту робота не платитиме %minutes% хв."
   job_blocked: "Пауза: залишилося %minutes% хв."
+  quit_title: "Звільнення"
+  quit_content: "Ви точно хочете звільнитися з роботи %job%?"
   join_button: "Влаштуватися"
   quit_button: "Звільнитися"
   back_button: "Назад"
