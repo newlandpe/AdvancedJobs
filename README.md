@@ -22,7 +22,7 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 
 | Command | Permission | Default | Description |
 | --- | --- | --- | --- |
-| `/job` | `advancedjobs.job` | `true` | Open the Jobs Manager form. |
+| `/job` | `advancedjobs.command.job` | `true` | Open the Jobs Manager form. |
 
 ## Languages
 
