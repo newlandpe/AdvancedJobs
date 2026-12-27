@@ -30,7 +30,7 @@ namespace LousWiteMC\AdvancedJobs\progress;
 
 use pocketmine\utils\Config;
 
-/** Persists player progress in PlayerData.yml. */
+/** Persists player progress in players.yml. */
 final class ProgressStore{
 
 	/** Job numbers used by versions before 0.6.0 */

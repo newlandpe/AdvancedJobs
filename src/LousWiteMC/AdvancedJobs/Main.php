@@ -63,7 +63,12 @@ class Main extends PluginBase{
 			(string) $this->settings->get("economy", "auto"),
 			(string) $this->settings->get("economyproviderapi-backend", "xp")
 		));
-		$this->store = new ProgressStore(new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML));
+		$playerFile = $this->getDataFolder() . "players.yml";
+		$oldPlayerFile = $this->getDataFolder() . "PlayerData.yml";
+		if(!file_exists($playerFile) && file_exists($oldPlayerFile)){
+			rename($oldPlayerFile, $playerFile);
+		}
+		$this->store = new ProgressStore(new Config($playerFile, Config::YAML));
 		$this->jobs = new JobRegistry($this->translator);
 		$service = new JobService($this->jobs, $this->store, $payroll, $this->translator, $this->settings);
 		$listener = new EventListener($this, $service);
