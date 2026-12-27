@@ -49,10 +49,10 @@ class Main extends PluginBase{
 	private Config $settings;
 
 	protected function onEnable() : void{
-		foreach(["jobs.yml", "settings.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
+		foreach(["jobs.yml", "config.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
 			$this->saveResource($file);
 		}
-		$this->settings = new Config($this->getDataFolder() . "settings.yml", Config::YAML);
+		$this->settings = new Config($this->getDataFolder() . "config.yml", Config::YAML);
 		$this->translator = PluginTranslator::fromDirectory(
 			$this,
 			$this->getDataFolder() . "languages",
