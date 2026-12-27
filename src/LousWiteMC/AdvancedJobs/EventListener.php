@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs\event;
+namespace LousWiteMC\AdvancedJobs;
 
 use pocketmine\event\Listener;
 use pocketmine\event\PlayerJoinEvent;
@@ -11,7 +11,6 @@ use pocketmine\event\block\BlockPlaceEvent;
 use pocketmine\event\player\PlayerDeathEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\player\Player;
-use LousWiteMC\AdvancedJobs\AdvancedJobs;
 use pocketmine\block\{BlockTypeIds, Wood, DiamondOre, IronOre, GoldOre, EmeraldOre, RedstoneOre, CoalOre, LapisOre};
 
 class EventListener implements Listener{

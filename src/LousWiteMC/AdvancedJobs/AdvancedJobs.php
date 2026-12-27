@@ -8,7 +8,6 @@ use Newlandpe\Language\PluginTranslator;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
 use pocketmine\player\Player;
-use LousWiteMC\AdvancedJobs\event\EventListener;
 use pocketmine\utils\Config;
 use pocketmine\command\{CommandSender, Command, ConsoleCommandSender};
 use jojoe77777\FormAPI\{ModalForm, SimpleForm, CustomForm};
