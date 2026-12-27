@@ -2,7 +2,7 @@
 
 # Worlds where jobs are disabled: players cannot make progress there
 # Set to [] to allow all worlds
-Debug-Worlds: []
+disabled-worlds: []
 # - lobby
 # - bw
 

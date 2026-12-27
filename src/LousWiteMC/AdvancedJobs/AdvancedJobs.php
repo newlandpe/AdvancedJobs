@@ -99,7 +99,7 @@ class AdvancedJobs extends PluginBase{
 		if($player->isCreative() && !$this->settings->get("allow-creative", false)){
 			return;
 		}
-		if(in_array($player->getWorld()->getDisplayName(), (array) $this->settings->get("Debug-Worlds", []), true)){
+		if(in_array($player->getWorld()->getDisplayName(), (array) $this->settings->get("disabled-worlds", $this->settings->get("Debug-Worlds", [])), true)){
 			return;
 		}
 		foreach($this->jobs as $job){
