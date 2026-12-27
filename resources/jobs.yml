@@ -2,6 +2,7 @@
 # Job definitions for AdvancedJobs. The section key is the job ID.
 #
 # name, information     optional; otherwise taken from languages/*.yml (jobs.<id>)
+# icon                  optional; resource pack path or image URL shown in the job list
 # max-level             highest level; players start at level 0
 # experience-per-level  XP needed for the next level
 # multiplier            money bonus in percent
@@ -18,6 +19,7 @@
 #   money, experience: reward for one action
 
 woodcutter:
+  icon: "textures/items/iron_axe"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
@@ -30,6 +32,7 @@ woodcutter:
       experience: 5
 
 miner:
+  icon: "textures/items/iron_pickaxe"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
@@ -46,6 +49,7 @@ miner:
       experience: 1
 
 killer:
+  icon: "textures/items/iron_sword"
   max-level: 5
   experience-per-level: "200 + level * 100"
   multiplier: [0, 5, 10, 20, 30, 50]
@@ -58,6 +62,7 @@ killer:
       experience: 20
 
 mob-killer:
+  icon: "textures/items/bow_standby"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
@@ -71,6 +76,7 @@ mob-killer:
       experience: 10
 
 builder:
+  icon: "textures/blocks/brick"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
@@ -84,6 +90,7 @@ builder:
       experience: 1
 
 arborist:
+  icon: "textures/blocks/sapling_oak"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
@@ -96,6 +103,7 @@ arborist:
       experience: 10
 
 farmer:
+  icon: "textures/items/wheat"
   max-level: 5
   experience-per-level: 500
   multiplier: "level * 5"
