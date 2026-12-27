@@ -1,5 +1,5 @@
 ﻿name: AdvancedJobs
-main: LousWiteMC\AdvancedJobs\AdvancedJobs
+main: LousWiteMC\AdvancedJobs\Main
 version: 0.6.0
 api: 5.0.0
 authors: [LousWiteMC, ChernegaSergiy]

@@ -46,7 +46,7 @@ final class EventListener{
 	/** @var array<string, true> */
 	private array $registered = [];
 
-	public function __construct(private AdvancedJobs $plugin){}
+	public function __construct(private Main $plugin){}
 
 	public function register(string $trigger) : void{
 		if(isset($this->registered[$trigger])){

@@ -39,7 +39,7 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\Config;
 
-class AdvancedJobs extends PluginBase{
+class Main extends PluginBase{
 
 	/** @var array<string, Job> */
 	private array $jobs = [];

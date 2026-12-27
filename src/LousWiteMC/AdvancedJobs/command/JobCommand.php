@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\command;
 
-use LousWiteMC\AdvancedJobs\AdvancedJobs;
+use LousWiteMC\AdvancedJobs\Main;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
@@ -36,7 +36,7 @@ use pocketmine\plugin\PluginOwned;
 
 final class JobCommand extends Command implements PluginOwned{
 
-	public function __construct(private AdvancedJobs $plugin){
+	public function __construct(private Main $plugin){
 		parent::__construct("job", "Open the Jobs Manager form", "/job");
 		$this->setPermission("advancedjobs.command.job");
 	}
@@ -50,7 +50,7 @@ final class JobCommand extends Command implements PluginOwned{
 		return true;
 	}
 
-	public function getOwningPlugin() : AdvancedJobs{
+	public function getOwningPlugin() : Main{
 		return $this->plugin;
 	}
 }
