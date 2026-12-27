@@ -1,4 +1,4 @@
-# AdvancedJobs | LousWiteMC
+# AdvancedJobs
 ![](https://poggit.pmmp.io/shield.state/AdvancedJobs) ![](https://poggit.pmmp.io/shield.dl.total/AdvancedJobs)
 
 
