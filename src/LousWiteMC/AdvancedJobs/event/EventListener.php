@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace LousWiteMC\AdvancedJobs\event;
 
 use pocketmine\event\Listener;
@@ -67,7 +70,7 @@ class EventListener implements Listener{
 						if($debug == "true"){
 							if($this->plugin->getJob($player) == "killer"){
 								$jobId = $this->plugin->getJobID($player);
-								$money = $this->plugin->jobs->get($jobId)["Current-Salary"];
+								$money = (int) $this->plugin->jobs->get($jobId)["Current-Salary"];
 								$player->sendPopup($this->plugin->translate($player, "messages.kill_reward", ["money" => $money]));
 								$this->plugin->money->addMoney($player, $money);
 							}

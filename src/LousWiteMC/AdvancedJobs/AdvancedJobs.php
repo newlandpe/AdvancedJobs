@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace LousWiteMC\AdvancedJobs;
 
 use Newlandpe\Language\PluginTranslator;
@@ -82,10 +85,10 @@ class AdvancedJobs extends PluginBase{
 		return $this->getJobText($idJob, "Name", $player);
 	}
 
-	public function getJobID(Player $player){
+	public function getJobID(Player $player) : ?int{
 		$name = strtolower($player->getName());
 		if($this->data->exists($name)){
-			return strval($this->data->get($name)["JobID"]);
+			return (int) $this->data->get($name)["JobID"];
 		}else{
 			return null;
 		}
@@ -148,7 +151,7 @@ class AdvancedJobs extends PluginBase{
 
 	public function getSalary(Player $player) : int{
 		$name = strtolower($player->getName());
-		return $this->data->get($name)["Salary"];
+		return (int) $this->data->get($name)["Salary"];
 	}
 
 	public function setSalary(Player $player, int $money){
