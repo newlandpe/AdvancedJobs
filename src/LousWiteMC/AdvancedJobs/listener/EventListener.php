@@ -42,7 +42,7 @@ use pocketmine\event\player\PlayerItemConsumeEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\player\Player;
 
-/** Connects the triggers named in Jobs.yml to server events. */
+/** Connects the triggers named in jobs.yml to server events. */
 final class EventListener{
 
 	/** @var array<string, true> */

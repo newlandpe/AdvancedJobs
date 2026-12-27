@@ -31,7 +31,7 @@ namespace LousWiteMC\AdvancedJobs\job;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\player\Player;
 
-/** Holds the jobs described in Jobs.yml. */
+/** Holds the jobs described in jobs.yml. */
 final class JobRegistry{
 
 	/** @var array<string, Job> */
@@ -55,11 +55,11 @@ final class JobRegistry{
 				}
 				$this->jobs[$job->id] = $job;
 			}catch(\InvalidArgumentException $e){
-				$logger->error("Jobs.yml: job '$id' skipped: " . $e->getMessage());
+				$logger->error("jobs.yml: job '$id' skipped: " . $e->getMessage());
 			}
 		}
 		if($this->jobs === []){
-			$logger->warning("No jobs loaded. If Jobs.yml is from an older version, delete it to get the new format.");
+			$logger->warning("No jobs loaded. If jobs.yml is from an older version, delete it to get the new format.");
 		}
 	}
 

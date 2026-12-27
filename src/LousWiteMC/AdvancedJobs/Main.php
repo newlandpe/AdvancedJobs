@@ -49,10 +49,10 @@ class Main extends PluginBase{
 	private Config $settings;
 
 	protected function onEnable() : void{
-		foreach(["Jobs.yml", "Settings.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
+		foreach(["jobs.yml", "settings.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
 			$this->saveResource($file);
 		}
-		$this->settings = new Config($this->getDataFolder() . "Settings.yml", Config::YAML);
+		$this->settings = new Config($this->getDataFolder() . "settings.yml", Config::YAML);
 		$this->translator = PluginTranslator::fromDirectory(
 			$this,
 			$this->getDataFolder() . "languages",
@@ -68,7 +68,7 @@ class Main extends PluginBase{
 		$service = new JobService($this->jobs, $this->store, $payroll, $this->translator, $this->settings);
 		$listener = new EventListener($this, $service);
 		$this->jobs->load(
-			(new Config($this->getDataFolder() . "Jobs.yml", Config::YAML))->getAll(),
+			(new Config($this->getDataFolder() . "jobs.yml", Config::YAML))->getAll(),
 			$listener->register(...),
 			$this->getLogger()
 		);

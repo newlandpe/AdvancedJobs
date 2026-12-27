@@ -37,7 +37,7 @@ use pocketmine\item\StringToItemParser;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\Player;
 
-/** Turns blocks, items and entities into the text names used in Jobs.yml. */
+/** Turns blocks, items and entities into the text names used in jobs.yml. */
 final class TargetNames{
 
 	/** @var array<int, string>|null */

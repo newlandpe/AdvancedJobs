@@ -31,7 +31,7 @@ namespace LousWiteMC\AdvancedJobs\job;
 use LousWiteMC\AdvancedJobs\job\formula\Formula;
 use LousWiteMC\AdvancedJobs\job\formula\Node;
 
-/** A job as described in Jobs.yml. */
+/** A job as described in jobs.yml. */
 final class Job{
 
 	/** @param list<JobAction> $actions */
