@@ -18,7 +18,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 
 ## Economy
 
-Set `economy` in `settings.yml`:
+Set `economy` in `config.yml`:
 
 | Value | Plugin |
 | --- | --- |
@@ -38,11 +38,11 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 
 ## Languages
 
-The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
+The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `config.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
 
 ## Jobs
 
-Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `settings.yml`). Quitting keeps the level and the limit state.
+Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `config.yml`). Quitting keeps the level and the limit state.
 
 ```yaml
 lumberjack:
