@@ -31,7 +31,6 @@ class AdvancedJobs extends PluginBase{
 		$this->saveResource("Settings.yml");
 		$this->saveResource("languages/en_US.yml");
 		$this->saveResource("languages/uk_UA.yml");
-		$this->saveResource("languages/ru_RU.yml");
 		$this->jobs = new Config($this->getDataFolder() . "Jobs.yml", Config::YAML);
 		$this->st = new Config($this->getDataFolder() . "Settings.yml", Config::YAML);
 		$this->translator = PluginTranslator::fromDirectory(
