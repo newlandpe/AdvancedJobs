@@ -28,8 +28,6 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\form;
 
-use jojoe77777\FormAPI\ModalForm;
-use jojoe77777\FormAPI\SimpleForm;
 use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
@@ -49,21 +47,16 @@ final class JobForms{
 	){}
 
 	public function sendJobList(Player $player) : void{
-		$form = new SimpleForm(function(Player $player, ?string $id = null) : void{
+		$title = $this->translator->translateFor($player, "menus.list_title");
+		$form = new JobListForm($title, function(Player $player, ?string $id = null) : void{
 			$job = $id === null ? null : $this->jobs->get($id);
 			if($job !== null){
 				$this->sendJobInfo($player, $job);
 			}
 		});
-		$form->setTitle($this->translator->translateFor($player, "menus.list_title"));
 		foreach($this->jobs->getAll() as $job){
 			$active = $this->store->get($player->getName(), $job->id)->active;
-			$form->addButton(
-				$this->jobs->getText($job, "name", $player),
-				$active ? SimpleForm::IMAGE_TYPE_PATH : -1,
-				$active ? "textures/ui/confirm" : "",
-				$job->id
-			);
+			$form->addJob($job->id, $this->jobs->getText($job, "name", $player), $active);
 		}
 		$player->sendForm($form);
 	}
@@ -71,19 +64,6 @@ final class JobForms{
 	private function sendJobInfo(Player $player, Job $job) : void{
 		$progress = $this->store->get($player->getName(), $job->id);
 		$left = $progress->cooldownLeft(time());
-		$form = new SimpleForm(function(Player $player, ?string $button = null) use ($job) : void{
-			if($button === "toggle"){
-				if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
-					$this->sendQuitConfirmation($player, $job);
-				}else{
-					$this->service->toggle($player, $job);
-				}
-			}elseif($button === "back"){
-				$this->sendJobList($player);
-			}
-		});
-		$form->setTitle($this->translator->translateFor($player, "menus.job_title", ["job" => $this->jobs->getText($job, "name", $player)]));
-
 		$content = $this->translator->translateFor($player, "menus.job_content", [
 			"info" => $this->jobs->getText($job, "information", $player),
 			"level" => $progress->level,
@@ -101,37 +81,39 @@ final class JobForms{
 				$content .= "\n" . $this->translator->translateFor($player, "menus.job_blocked", ["minutes" => (int) ceil($left / 60)]);
 			}
 		}
-		$form->setContent($content);
-		$form->addButton($this->translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"), SimpleForm::IMAGE_TYPE_PATH, "textures/ui/confirm", "toggle");
-		$form->addButton($this->translator->translateFor($player, "menus.back_button"), SimpleForm::IMAGE_TYPE_PATH, "textures/ui/arrow_left", "back");
+		$form = new JobInfoForm(
+			$this->translator->translateFor($player, "menus.job_title", ["job" => $this->jobs->getText($job, "name", $player)]),
+			$content,
+			$this->translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"),
+			$this->translator->translateFor($player, "menus.back_button"),
+			function(Player $player, ?string $button = null) use ($job) : void{
+				if($button === JobInfoForm::TOGGLE){
+					if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
+						$this->sendQuitConfirmation($player, $job);
+					}else{
+						$this->service->toggle($player, $job);
+					}
+				}elseif($button === JobInfoForm::BACK){
+					$this->sendJobList($player);
+				}
+			}
+		);
 		$player->sendForm($form);
 	}
 
 	private function sendQuitConfirmation(Player $player, Job $job) : void{
-		$onResponse = function(Player $player, ?bool $confirmed = null) use ($job) : void{
-			if($confirmed === null){
-				return; //the window was closed
-			}
-			if(!$confirmed){
-				$this->sendJobInfo($player, $job);
-			}elseif($this->store->get($player->getName(), $job->id)->active){
-				$this->service->toggle($player, $job);
-			}
-		};
-		//FormAPI rejects the null sent when a player closes the window, which would log a critical error
-		$form = new class($onResponse) extends ModalForm{
-			/** @param mixed $data */
-			public function processData(&$data) : void{
-				if($data !== null){
-					parent::processData($data);
+		$player->sendForm(new QuitConfirmForm(
+			$this->translator->translateFor($player, "menus.quit_title"),
+			$this->translator->translateFor($player, "menus.quit_content", ["job" => $this->jobs->getText($job, "name", $player)]),
+			$this->translator->translateFor($player, "menus.quit_button"),
+			$this->translator->translateFor($player, "menus.back_button"),
+			function(Player $player, bool $confirmed) use ($job) : void{
+				if(!$confirmed){
+					$this->sendJobInfo($player, $job);
+				}elseif($this->store->get($player->getName(), $job->id)->active){
+					$this->service->toggle($player, $job);
 				}
 			}
-		};
-		$name = $this->jobs->getText($job, "name", $player);
-		$form->setTitle($this->translator->translateFor($player, "menus.quit_title"));
-		$form->setContent($this->translator->translateFor($player, "menus.quit_content", ["job" => $name]));
-		$form->setButton1($this->translator->translateFor($player, "menus.quit_button"));
-		$form->setButton2($this->translator->translateFor($player, "menus.back_button"));
-		$player->sendForm($form);
+		));
 	}
 }
