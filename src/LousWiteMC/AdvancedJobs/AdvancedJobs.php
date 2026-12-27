@@ -214,7 +214,7 @@ class AdvancedJobs extends PluginBase{
 		$form->setTitle($this->settings->get("IntroForm-Title"));
 		$form->setContent($this->settings->get("IntroForm-Content"));
 		$form->addButton($this->settings->get("IntroForm-ChooseJob-Button"));
-		$form->sendToPlayer($player);
+		$player->sendForm($form);
 		return $form;
 	}
 
@@ -236,7 +236,7 @@ class AdvancedJobs extends PluginBase{
 		$form->setTitle($this->settings->get("ManagerForm-Title"));
 		$form->setContent(str_replace(["{JobName}", "{JobInformation}", "{JobProgress}", "{JobNextProgress}", "\n", "{Salary}"], [$jobName, $jobInf, $jobProgress, $jobNextProgress, "\n", $salary], $this->settings->get("ManagerForm-Content")));
 		$form->addButton($this->settings->get("ManagerForm-QuitJob-Button"));
-		$form->sendToPlayer($player);
+		$player->sendForm($form);
 		return $form;
 	}
 
@@ -249,7 +249,7 @@ class AdvancedJobs extends PluginBase{
 	}
 
 	public function ChooseJob(Player $player): CustomForm{
-		$form = new CustomForm(function (Player $player, array $data = null) : void{
+		$form = new CustomForm(function (Player $player, ?array $data = null) : void{
 			if($data === null) return;
 			$jobID = $data["jobID"] + 1;
 			$this->joinJob($player, $jobID);
@@ -259,12 +259,12 @@ class AdvancedJobs extends PluginBase{
 		$form->setTitle($this->settings->get("ChooseJobForm-Title"));
 		$form->addLabel($this->settings->get("ChooseJobForm-Content"));
 		$form->addDropdown($this->settings->get("ChooseJobForm-Dropdown"), $this->getButtons(), null, "jobID");
-		$form->sendToPlayer($player);
+		$player->sendForm($form);
 		return $form;
 	}
 
 	public function ConfirmOutJob(Player $player, int $jobID) : ModalForm{
-		$form = new ModalForm(function (Player $player, bool $data = null) use ($jobID) : void{
+		$form = new ModalForm(function (Player $player, ?bool $data = null) use ($jobID) : void{
 			if($data === null) return;
 			if($data == true) {
 				$this->outJob($player);
@@ -277,7 +277,7 @@ class AdvancedJobs extends PluginBase{
 		$form->setContent(str_replace("{JobName}", $this->jobs->get($jobID)["Name"], $this->settings->get("OutJobForm-Content")));
 		$form->setButton1($this->settings->get("Yes-Button"));
 		$form->setButton2($this->settings->get("No-Button"));
-		$form->sendToPlayer($player);
+		$player->sendForm($form);
 		return $form;
 	}
 
