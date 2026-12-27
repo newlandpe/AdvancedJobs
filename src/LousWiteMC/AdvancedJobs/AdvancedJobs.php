@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace LousWiteMC\AdvancedJobs;
 
 use jojoe77777\FormAPI\SimpleForm;
-use LousWiteMC\AdvancedJobs\Command\JobCommand;
+use LousWiteMC\AdvancedJobs\command\JobCommand;
 use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
 use LousWiteMC\AdvancedJobs\economy\Payroll;
 use Newlandpe\Language\PluginTranslator;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs\Command;
+namespace LousWiteMC\AdvancedJobs\command;
 
 use LousWiteMC\AdvancedJobs\AdvancedJobs;
 use pocketmine\command\Command;
