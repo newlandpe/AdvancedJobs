@@ -6,7 +6,7 @@ disabled-worlds: []
 # - lobby
 # - bedwars
 
-# Economy plugin that pays salaries: auto, economyapi
+# Economy plugin that pays salaries: auto, economyapi, bedrockeconomy
 economy: auto
 
 # How many jobs a player may have at once (0 = no limit)

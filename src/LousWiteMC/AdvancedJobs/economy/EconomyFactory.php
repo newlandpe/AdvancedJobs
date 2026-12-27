@@ -11,7 +11,8 @@ final class EconomyFactory{
 
 	/** setting value => plugin that must be enabled; "auto" tries them in this order */
 	private const PLUGINS = [
-		"economyapi" => "EconomyAPI"
+		"economyapi" => "EconomyAPI",
+		"bedrockeconomy" => "BedrockEconomy"
 	];
 
 	public static function create(PluginManager $plugins, string $choice) : EconomyProvider{
@@ -22,7 +23,8 @@ final class EconomyFactory{
 		foreach(self::PLUGINS as $id => $name){
 			if(($choice === "auto" || $choice === $id) && $plugins->getPlugin($name)?->isEnabled() === true){
 				return match($id){
-					"economyapi" => new EconomyApiProvider()
+					"economyapi" => new EconomyApiProvider(),
+					"bedrockeconomy" => new BedrockEconomyProvider()
 				};
 			}
 		}
