@@ -9,11 +9,13 @@ use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\block\BlockPlaceEvent;
 use pocketmine\event\entity\EntityDamageByEntityEvent;
 use pocketmine\event\entity\EntityDeathEvent;
+use pocketmine\event\Event;
 use pocketmine\event\EventPriority;
 use pocketmine\event\inventory\CraftItemEvent;
 use pocketmine\event\player\PlayerInteractEvent;
 use pocketmine\event\player\PlayerItemConsumeEvent;
 use pocketmine\event\player\PlayerItemUseEvent;
+use pocketmine\item\Item;
 use pocketmine\player\Player;
 
 /** Connects the triggers named in Jobs.yml to server events. */
@@ -67,10 +69,34 @@ final class EventListener{
 					}
 				}
 			}],
-			default => throw new \InvalidArgumentException("Unknown trigger '$trigger'")
+			default => [$trigger, $this->custom($trigger)]
 		};
+		//throws for events that cannot be listened to
+		/** @var class-string<Event> $event */
 		$this->plugin->getServer()->getPluginManager()->registerEvent($event, $handler, EventPriority::MONITOR, $this->plugin);
 		$this->registered[$trigger] = true;
+	}
+
+	/** Handler for an event class named in Jobs.yml, e.g. pocketmine\event\player\PlayerJumpEvent */
+	private function custom(string $class) : \Closure{
+		if(!is_subclass_of($class, Event::class) || !method_exists($class, "getPlayer")){
+			throw new \InvalidArgumentException("Unknown trigger '$class': expected a built-in name or an event class with getPlayer()");
+		}
+		return function(Event $e) use ($class) : void{
+			$player = [$e, "getPlayer"];
+			if(!is_callable($player) || !(($player = $player()) instanceof Player)){
+				return;
+			}
+			$block = [$e, "getBlock"];
+			$item = [$e, "getItem"];
+			if(is_callable($block) && ($value = $block()) instanceof Block){
+				$this->block($player, $class, $value);
+			}elseif(is_callable($item) && ($value = $item()) instanceof Item){
+				$this->plugin->handleTrigger($player, $class, TargetNames::ofItem($value));
+			}else{
+				$this->plugin->handleTrigger($player, $class, []);
+			}
+		};
 	}
 
 	private function block(Player $player, string $trigger, Block $block) : void{
