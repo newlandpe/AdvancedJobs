@@ -10,3 +10,7 @@ Advanced Jobs | PocketMine-MP Plugin - MCBE 1.16.200
 
 # Images
 ![2020-04-12-7.png](https://s1.uphinh.org/2020/04/12/2020-04-12-7.png)
+
+## License
+
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0). See the [LICENSE](LICENSE) file for details.
