@@ -1,10 +1,10 @@
 ﻿#AdvancedJobs | Settings Config
 
-# Список изменений, в которых можно работать и зарабатывать деньги
-# Установите [], чтобы разрешить все миры
+# Worlds where jobs are disabled: players cannot make progress there
+# Set to [] to allow all worlds
 Debug-Worlds: []
 # - lobby
 # - bw
 
-# Язык по умолчанию, если язык клиента игрока не поддерживается
+# Fallback language used when the player's client language is not available
 language: en_US

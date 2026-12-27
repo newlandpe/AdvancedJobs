@@ -1,13 +1,13 @@
 ﻿---
 # AdvancedJobs | Jobs Manager
 
-# Пожалуйста, добавляйте задания в порядке от 1 ->3,4,5,6,7........
-# Есть 4 вида профессий (Job-Type): killer, wood-cutter, miner, builder
-# Current-Salary - это заработанные деньги, когда игрок завершает прогресс!
-# More-Money-Per-Level будет добавляться к текущей зарплате (Current-Salary), когда игрок завершает прогресс
-# Названия и описания профессий задаются в languages/*.yml по номеру (jobs.<номер>).
-# Для своей профессии можно указать Name и Information прямо здесь.
-# Посмотрите на пример:
+# Please add jobs in order: 1, 2, 3, 4, 5 and so on
+# There are 4 job types (Job-Type): killer, wood-cutter, miner, builder
+# Current-Salary is the money earned when a player completes the progress
+# More-Money-Per-Level is added to Current-Salary each time the player completes the progress
+# Job names and descriptions are set in languages/*.yml by job number (jobs.<number>)
+# For a custom job, you can set Name and Information right here
+# See the example:
 1:
   Job-Type: "wood-cutter"
   Current-Salary: 15000
