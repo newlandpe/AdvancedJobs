@@ -2,7 +2,21 @@
 
 [![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
 
-This plugin lets players on PocketMine-MP servers take jobs and earn money through EconomyAPI. Jobs are defined entirely in `Jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
+This plugin lets players on PocketMine-MP servers take jobs and earn money through an economy plugin. Jobs are defined entirely in `Jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
+
+## Economy
+
+Set `economy` in `Settings.yml`:
+
+| Value | Plugin |
+| --- | --- |
+| `economyapi` | [EconomyAPI](https://github.com/ACM-PocketMine-MP/EconomyAPI) |
+| `bedrockeconomy` | [BedrockEconomy](https://github.com/AxolotlBucketLabs/BedrockEconomy) |
+| `simpleeconomy` | [SimpleEconomy](https://github.com/AxolotlBucketLabs/SimpleEconomy) |
+| `economyproviderapi` | [EconomyProviderAPIPlugin](https://github.com/AxolotlBucketLabs/EconomyProviderAPI), backend set by `economyproviderapi-backend` |
+| `auto` (default) | the first enabled one, in the order above |
+
+To support another plugin, implement `EconomyProvider` and add it to `EconomyFactory`.
 
 ## Commands & Permissions
 
