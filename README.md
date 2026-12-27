@@ -66,6 +66,7 @@ Blocks that players place and break again count each time, so keep a `limit` on 
 
 ## Migration
 
+- [From 0.7.0](docs/migration/from-0.7.0.md)
 - [From 0.6.0](docs/migration/from-0.6.0.md)
 - [From 0.5.0](docs/migration/from-0.5.0.md)
 
