@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\listener;
 
+use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\Main;
 use pocketmine\block\Block;
 use pocketmine\event\block\BlockBreakEvent;
@@ -47,7 +48,7 @@ final class EventListener{
 	/** @var array<string, true> */
 	private array $registered = [];
 
-	public function __construct(private Main $plugin){}
+	public function __construct(private Main $plugin, private JobService $service){}
 
 	public function register(string $trigger) : void{
 		if(isset($this->registered[$trigger])){
@@ -69,17 +70,17 @@ final class EventListener{
 				}
 			}],
 			"item-use" => [PlayerItemUseEvent::class, function(PlayerItemUseEvent $e) : void{
-				$this->plugin->handleTrigger($e->getPlayer(), "item-use", TargetNames::ofItem($e->getItem()));
+				$this->service->handleTrigger($e->getPlayer(), "item-use", TargetNames::ofItem($e->getItem()));
 			}],
 			"consume" => [PlayerItemConsumeEvent::class, function(PlayerItemConsumeEvent $e) : void{
-				$this->plugin->handleTrigger($e->getPlayer(), "consume", TargetNames::ofItem($e->getItem()));
+				$this->service->handleTrigger($e->getPlayer(), "consume", TargetNames::ofItem($e->getItem()));
 			}],
 			"craft" => [CraftItemEvent::class, function(CraftItemEvent $e) : void{
 				$names = [];
 				foreach($e->getOutputs() as $item){
 					array_push($names, ...TargetNames::ofItem($item));
 				}
-				$this->plugin->handleTrigger($e->getPlayer(), "craft", $names);
+				$this->service->handleTrigger($e->getPlayer(), "craft", $names);
 			}],
 			//also receives PlayerDeathEvent, which is a subclass
 			"kill" => [EntityDeathEvent::class, function(EntityDeathEvent $e) : void{
@@ -88,7 +89,7 @@ final class EventListener{
 				if($cause instanceof EntityDamageByEntityEvent){
 					$killer = $cause->getDamager();
 					if($killer instanceof Player && $killer !== $victim){
-						$this->plugin->handleTrigger($killer, "kill", TargetNames::ofEntity($victim));
+						$this->service->handleTrigger($killer, "kill", TargetNames::ofEntity($victim));
 					}
 				}
 			}],
@@ -101,6 +102,6 @@ final class EventListener{
 	private function block(Player $player, string $trigger, Block $block) : void{
 		//blocks without growth stages always count as ripe
 		$ripe = !method_exists($block, "getAge") || !method_exists($block, "getMaxAge") || $block->getAge() >= $block->getMaxAge();
-		$this->plugin->handleTrigger($player, $trigger, TargetNames::ofBlock($block), $ripe);
+		$this->service->handleTrigger($player, $trigger, TargetNames::ofBlock($block), $ripe);
 	}
 }

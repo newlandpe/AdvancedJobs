@@ -1,0 +1,112 @@
+<?php
+
+/*
+ *
+ *     _       _                               _     _       _
+ *    / \   __| |_   ____ _ _ __   ___ ___  __| |   | | ___ | |__  ___
+ *   / _ \ / _` \ \ / / _` | '_ \ / __/ _ \/ _` |_  | |/ _ \| '_ \/ __|
+ *  / ___ \ (_| |\ V / (_| | | | | (_|  __/ (_| | |_| | (_) | |_) \__ \
+ * /_/   \_\__,_| \_/ \__,_|_| |_|\___\___|\__,_|\___/ \___/|_.__/|___/
+ *
+ * This program is free software: you can redistribute and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, version 3 of the License.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU General Public License for more details.
+ *
+ * @author LousWiteMC
+ * @author Serhii Cherneha
+ * @link https://chernega.eu.org/
+ *
+ *
+ */
+
+declare(strict_types=1);
+
+namespace LousWiteMC\AdvancedJobs\job;
+
+use LousWiteMC\AdvancedJobs\economy\Payroll;
+use LousWiteMC\AdvancedJobs\progress\JobProgress;
+use LousWiteMC\AdvancedJobs\progress\ProgressStore;
+use Newlandpe\Language\PluginTranslator;
+use pocketmine\player\Player;
+use pocketmine\utils\Config;
+
+/** Joining, quitting and rewarding jobs. */
+final class JobService{
+
+	public function __construct(
+		private JobRegistry $jobs,
+		private ProgressStore $store,
+		private Payroll $payroll,
+		private PluginTranslator $translator,
+		private Config $settings
+	){}
+
+	/**
+	 * Pays every active job of the player that has a matching action.
+	 *
+	 * @param list<string> $targets names of the block, item or entity involved
+	 */
+	public function handleTrigger(Player $player, string $trigger, array $targets, bool $ripe = true) : void{
+		if($player->isCreative() && !$this->settings->get("allow-creative", false)){
+			return;
+		}
+		if(in_array($player->getWorld()->getDisplayName(), (array) $this->settings->get("disabled-worlds", $this->settings->get("Debug-Worlds", [])), true)){
+			return;
+		}
+		foreach($this->jobs->getAll() as $job){
+			$progress = $this->store->get($player->getName(), $job->id);
+			if(!$progress->active){
+				continue;
+			}
+			foreach($job->actions as $action){
+				if($action->trigger === $trigger && (!$action->ripe || $ripe) && $action->matches($targets)){
+					$this->reward($player, $job, $progress, $action);
+					break;
+				}
+			}
+		}
+	}
+
+	private function reward(Player $player, Job $job, JobProgress $progress, JobAction $action) : void{
+		$now = time();
+		$wasBlocked = $progress->cooldownLeft($now) > 0;
+		$money = $progress->earn($job, $action->money, $now);
+		$leveledUp = $progress->addExperience($job, $action->experience);
+		$this->store->markDirty();
+
+		$name = $this->jobs->getText($job, "name", $player);
+		if($money > 0){
+			$this->payroll->pay($player, $money, function(bool $success, float $paid) use ($player, $job, $progress, $money, $name) : void{
+				if(!$success){
+					$progress->refund($job, $money);
+					$this->store->markDirty();
+				}elseif($paid > 0 && $player->isConnected()){
+					$player->sendPopup($this->translator->translateFor($player, "messages.reward", ["job" => $name, "money" => $paid]));
+				}
+			});
+		}
+		if($leveledUp){
+			$player->sendMessage($this->translator->translateFor($player, "messages.level_up", ["job" => $name, "level" => $progress->level]));
+		}
+		if(!$wasBlocked && $progress->cooldownLeft($now) > 0){
+			$player->sendMessage($this->translator->translateFor($player, "messages.limit_reached", ["job" => $name, "minutes" => intdiv($job->cooldown, 60)]));
+		}
+	}
+
+	public function toggle(Player $player, Job $job) : void{
+		$progress = $this->store->get($player->getName(), $job->id);
+		$max = (int) $this->settings->get("max-jobs", 0);
+		if(!$progress->active && $max > 0 && $this->store->countActive($player->getName(), array_keys($this->jobs->getAll())) >= $max){
+			$player->sendMessage($this->translator->translateFor($player, "messages.too_many_jobs", ["max" => $max]));
+			return;
+		}
+		$progress->active = !$progress->active;
+		$this->store->markDirty();
+		$player->sendMessage($this->translator->translateFor($player, $progress->active ? "messages.joined" : "messages.quit", ["job" => $this->jobs->getText($job, "name", $player)]));
+	}
+}
