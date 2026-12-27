@@ -36,7 +36,8 @@ class AdvancedJobs extends PluginBase{
 		);
 		$this->payroll = new Payroll(EconomyFactory::create(
 			$this->getServer()->getPluginManager(),
-			(string) $this->settings->get("economy", "auto")
+			(string) $this->settings->get("economy", "auto"),
+			(string) $this->settings->get("economyproviderapi-backend", "xp")
 		));
 		$this->store = new ProgressStore(new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML));
 		$this->loadJobs();

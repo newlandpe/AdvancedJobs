@@ -5,7 +5,7 @@ api: 5.0.0
 authors: [LousWiteMC, ChernegaSergiy]
 description: "Adds jobs that reward players with money for completing tasks."
 website: https://github.com/newlandpe/AdvancedJobs
-softdepend: [EconomyAPI, BedrockEconomy, SimpleEconomy]
+softdepend: [EconomyAPI, BedrockEconomy, SimpleEconomy, EconomyProviderAPIPlugin]
 
 commands:
   job:

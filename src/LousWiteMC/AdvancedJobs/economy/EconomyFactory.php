@@ -13,10 +13,11 @@ final class EconomyFactory{
 	private const PLUGINS = [
 		"economyapi" => "EconomyAPI",
 		"bedrockeconomy" => "BedrockEconomy",
-		"simpleeconomy" => "SimpleEconomy"
+		"simpleeconomy" => "SimpleEconomy",
+		"economyproviderapi" => "EconomyProviderAPIPlugin"
 	];
 
-	public static function create(PluginManager $plugins, string $choice) : EconomyProvider{
+	public static function create(PluginManager $plugins, string $choice, string $backend) : EconomyProvider{
 		$choice = strtolower($choice);
 		if($choice !== "auto" && !isset(self::PLUGINS[$choice])){
 			throw new \RuntimeException("Unknown economy '$choice', use auto or one of: " . implode(", ", array_keys(self::PLUGINS)));
@@ -26,7 +27,8 @@ final class EconomyFactory{
 				return match($id){
 					"economyapi" => new EconomyApiProvider(),
 					"bedrockeconomy" => new BedrockEconomyProvider(),
-					"simpleeconomy" => new SimpleEconomyProvider()
+					"simpleeconomy" => new SimpleEconomyProvider(),
+					"economyproviderapi" => new EconomyProviderApiProvider($backend)
 				};
 			}
 		}
