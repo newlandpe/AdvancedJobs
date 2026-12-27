@@ -52,23 +52,28 @@ class Main extends PluginBase{
 		foreach(["jobs.yml", "config.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
 			$this->saveResource($file);
 		}
+
 		$this->settings = new Config($this->getDataFolder() . "config.yml", Config::YAML);
 		$this->translator = PluginTranslator::fromDirectory(
 			$this,
 			$this->getDataFolder() . "languages",
 			defaultLocale: (string) $this->settings->get("language", "en_US")
 		);
+
 		$payroll = new Payroll(EconomyFactory::create(
 			$this->getServer()->getPluginManager(),
 			(string) $this->settings->get("economy", "auto"),
 			(string) $this->settings->get("economyproviderapi-backend", "xp")
 		));
+
 		$playerFile = $this->getDataFolder() . "players.yml";
 		$oldPlayerFile = $this->getDataFolder() . "PlayerData.yml";
 		if(!file_exists($playerFile) && file_exists($oldPlayerFile)){
 			rename($oldPlayerFile, $playerFile);
 		}
+
 		$this->store = new ProgressStore(new Config($playerFile, Config::YAML));
+
 		$this->jobs = new JobRegistry($this->translator);
 		$service = new JobService($this->jobs, $this->store, $payroll, $this->translator, $this->settings);
 		$listener = new EventListener($this, $service);
@@ -77,6 +82,7 @@ class Main extends PluginBase{
 			$listener->register(...),
 			$this->getLogger()
 		);
+
 		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true)), $this->translator));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
