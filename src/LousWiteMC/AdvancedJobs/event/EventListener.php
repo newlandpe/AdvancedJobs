@@ -65,15 +65,13 @@ class EventListener implements Listener{
 			$player = $cause->getDamager();
 			if($player instanceof Player){
 				if($this->plugin->hasJob($player)){
-					if($entity instanceof Player){
-						$debug = $this->plugin->debug($player);
-						if($debug == "true"){
-							if($this->plugin->getJob($player) == "killer"){
-								$jobId = $this->plugin->getJobID($player);
-								$money = (int) $this->plugin->jobs->get($jobId)["Current-Salary"];
-								$player->sendPopup($this->plugin->translate($player, "messages.kill_reward", ["money" => $money]));
-								$this->plugin->money->addMoney($player, $money);
-							}
+					$debug = $this->plugin->debug($player);
+					if($debug == "true"){
+						if($this->plugin->getJob($player) == "killer"){
+							$jobId = $this->plugin->getJobID($player);
+							$money = (int) $this->plugin->jobs->get($jobId)["Current-Salary"];
+							$player->sendPopup($this->plugin->translate($player, "messages.kill_reward", ["money" => $money]));
+							$this->plugin->money->addMoney($player, $money);
 						}
 					}
 				}
