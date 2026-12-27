@@ -2,11 +2,11 @@
 
 [![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
 
-This plugin lets players on PocketMine-MP servers take jobs and earn money through an economy plugin. Jobs are defined entirely in `Jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
+This plugin lets players on PocketMine-MP servers take jobs and earn money through an economy plugin. Jobs are defined entirely in `jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
 
 ## Features
 
-- **Configurable Jobs:** Define jobs in `Jobs.yml` with triggers for breaking, placing, interacting, using, consuming, crafting, and killing.
+- **Configurable Jobs:** Define jobs in `jobs.yml` with triggers for breaking, placing, interacting, using, consuming, crafting, and killing.
 - **Flexible Targets:** Select blocks, items, and mobs by name or wildcard, exclude some of them, and count only fully grown crops.
 - **Levels and Multipliers:** Set the maximum level, the experience per level, and the money bonus as numbers, lists, or formulas.
 - **Earning Limits:** Pause a job's payments for a cooldown after it reaches its limit.
@@ -18,7 +18,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 
 ## Economy
 
-Set `economy` in `Settings.yml`:
+Set `economy` in `settings.yml`:
 
 | Value | Plugin |
 | --- | --- |
@@ -38,11 +38,11 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 
 ## Languages
 
-The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `Settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
+The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
 
 ## Jobs
 
-Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `Settings.yml`). Quitting keeps the level and the limit state.
+Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `settings.yml`). Quitting keeps the level and the limit state.
 
 ```yaml
 lumberjack:
@@ -60,7 +60,7 @@ lumberjack:
       experience: 5
 ```
 
-The comments in [`Jobs.yml`](resources/Jobs.yml) describe every option.
+The comments in [`jobs.yml`](resources/jobs.yml) describe every option.
 
 Blocks that players place and break again count each time, so keep a `limit` on jobs that pay for breaking or placing.
 
