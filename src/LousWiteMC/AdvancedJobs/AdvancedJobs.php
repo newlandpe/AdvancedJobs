@@ -197,11 +197,11 @@ class AdvancedJobs extends PluginBase{
 						return true;
 					}
 				}else{
-					$player->sendMessage("You do not have permission to run this command.");
+					$player->sendMessage($this->translate($player, "messages.no_permission"));
 					return true;
 				}
 			}else{
-				$player->sendMessage("Please use this in-game");
+				$player->sendMessage($this->translate($player, "messages.command_only_for_players"));
 				return true;
 			}
 		}
