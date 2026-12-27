@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace LousWiteMC\AdvancedJobs;
 
 use jojoe77777\FormAPI\SimpleForm;
+use LousWiteMC\AdvancedJobs\Command\JobCommand;
 use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
 use LousWiteMC\AdvancedJobs\economy\Payroll;
 use Newlandpe\Language\PluginTranslator;
-use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
@@ -41,6 +41,7 @@ class AdvancedJobs extends PluginBase{
 		));
 		$this->store = new ProgressStore(new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML));
 		$this->loadJobs();
+		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
 	}
@@ -143,16 +144,7 @@ class AdvancedJobs extends PluginBase{
 		}
 	}
 
-	public function onCommand(CommandSender $sender, Command $command, string $label, array $args) : bool{
-		if(!$sender instanceof Player){
-			$sender->sendMessage($this->translate($sender, "messages.command_only_for_players"));
-			return true;
-		}
-		$this->sendJobList($sender);
-		return true;
-	}
-
-	private function sendJobList(Player $player) : void{
+	public function sendJobList(Player $player) : void{
 		$form = new SimpleForm(function(Player $player, ?string $id = null) : void{
 			if($id !== null && isset($this->jobs[$id])){
 				$this->sendJobInfo($player, $this->jobs[$id]);
