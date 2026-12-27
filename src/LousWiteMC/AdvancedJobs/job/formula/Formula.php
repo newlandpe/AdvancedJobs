@@ -26,10 +26,10 @@
 
 declare(strict_types=1);
 
-namespace LousWiteMC\AdvancedJobs\job;
+namespace LousWiteMC\AdvancedJobs\job\formula;
 
 /**
- * Safe evaluator for config formulas such as "500 + level * 250" (no eval()).
+ * Safe parser for config formulas such as "500 + level * 250" (no eval()).
  * Supports + - * / % ^, parentheses, "level" and min, max, floor, ceil, round, sqrt.
  */
 final class Formula{
@@ -38,34 +38,33 @@ final class Formula{
 	private array $tokens = [];
 	private int $pos = 0;
 
-	private function __construct(private int $level){}
+	private function __construct(){}
 
 	/**
 	 * A number is a constant, a list holds one value per level (the last one repeats),
 	 * a string is a formula.
 	 */
-	public static function value(mixed $spec, int $level) : float{
+	public static function parse(mixed $spec) : Node{
 		if(is_int($spec) || is_float($spec)){
-			return (float) $spec;
+			return new Constant((float) $spec);
 		}
 		if(is_array($spec) && $spec !== []){
-			$list = array_values($spec);
-			return self::value($list[min($level, count($list) - 1)], $level);
+			return new PerLevel(array_map(self::parse(...), array_values($spec)));
 		}
 		if(is_string($spec)){
-			return (new self($level))->run($spec);
+			return (new self())->run($spec);
 		}
 		throw new \InvalidArgumentException("Expected a number, a list or a formula");
 	}
 
-	private function run(string $source) : float{
+	private function run(string $source) : Node{
 		preg_match_all('/\d+(?:\.\d+)?|[a-z]+|\S/', strtolower($source), $matches);
 		$this->tokens = $matches[0];
-		$result = $this->sum();
-		if($this->pos !== count($this->tokens) || !is_finite($result)){
+		$root = $this->sum();
+		if($this->pos !== count($this->tokens) ){
 			throw new \InvalidArgumentException("Invalid formula: " . $source);
 		}
-		return $result;
+		return $root;
 	}
 
 	private function eat(string $token) : bool{
@@ -82,62 +81,54 @@ final class Formula{
 		}
 	}
 
-	private function sum() : float{
-		$value = $this->product();
+	private function sum() : Node{
+		$node = $this->product();
 		while(true){
 			if($this->eat("+")){
-				$value += $this->product();
+				$node = new Binary("+", $node, $this->product());
 			}elseif($this->eat("-")){
-				$value -= $this->product();
+				$node = new Binary("-", $node, $this->product());
 			}else{
-				return $value;
+				return $node;
 			}
 		}
 	}
 
-	private function product() : float{
-		$value = $this->unary();
+	private function product() : Node{
+		$node = $this->unary();
 		while(true){
 			if($this->eat("*")){
-				$value *= $this->unary();
+				$node = new Binary("*", $node, $this->unary());
 			}elseif($this->eat("/")){
-				$value /= $this->divisor();
+				$node = new Binary("/", $node, $this->unary());
 			}elseif($this->eat("%")){
-				$value = fmod($value, $this->divisor());
+				$node = new Binary("%", $node, $this->unary());
 			}else{
-				return $value;
+				return $node;
 			}
 		}
 	}
 
-	private function divisor() : float{
-		$value = $this->unary();
-		if($value === 0.0){
-			throw new \InvalidArgumentException("Division by zero in formula");
-		}
-		return $value;
-	}
-
-	private function unary() : float{
+	private function unary() : Node{
 		if($this->eat("-")){
-			return -$this->unary();
+			return new Binary("*", new Constant(-1.0), $this->unary());
 		}
-		$value = $this->atom();
-		return $this->eat("^") ? $value ** $this->unary() : $value;
+		$node = $this->atom();
+		return $this->eat("^") ? new Binary("^", $node, $this->unary()) : $node;
 	}
 
-	private function atom() : float{
+	private function atom() : Node{
 		if($this->eat("(")){
-			$value = $this->sum();
+			$node = $this->sum();
 			$this->expect(")");
-			return $value;
+			return $node;
 		}
 		$token = $this->tokens[$this->pos++] ?? "";
 		if(is_numeric($token)){
-			return (float) $token;
+			return new Constant((float) $token);
 		}
 		if($token === "level"){
-			return (float) $this->level;
+			return new Level();
 		}
 		if(!in_array($token, ["min", "max", "floor", "ceil", "round", "sqrt"], true)){
 			throw new \InvalidArgumentException("Unknown token '$token' in formula");
@@ -152,11 +143,11 @@ final class Formula{
 			if(count($args) < 2){
 				throw new \InvalidArgumentException("$token() needs at least two arguments");
 			}
-			return (float) $token(...$args);
+			return new Call($token, $args);
 		}
 		if(count($args) !== 1){
 			throw new \InvalidArgumentException("$token() takes one argument");
 		}
-		return (float) $token($args[0]);
+		return new Call($token, $args);
 	}
 }

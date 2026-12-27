@@ -28,6 +28,9 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\job;
 
+use LousWiteMC\AdvancedJobs\job\formula\Formula;
+use LousWiteMC\AdvancedJobs\job\formula\Node;
+
 /** A job as described in Jobs.yml. */
 final class Job{
 
@@ -37,8 +40,8 @@ final class Job{
 		public readonly ?string $name,
 		public readonly ?string $information,
 		public readonly int $maxLevel,
-		private mixed $experienceSpec,
-		private mixed $multiplierSpec,
+		private Node $experience,
+		private Node $multiplier,
 		public readonly float $limit,
 		public readonly int $cooldown,
 		public readonly array $actions
@@ -61,8 +64,8 @@ final class Job{
 			isset($data["name"]) ? (string) $data["name"] : null,
 			isset($data["information"]) ? (string) $data["information"] : null,
 			max(0, (int) ($data["max-level"] ?? 5)),
-			$data["experience-per-level"] ?? 500,
-			$data["multiplier"] ?? 0,
+			Formula::parse($data["experience-per-level"] ?? 500),
+			Formula::parse($data["multiplier"] ?? 0),
 			max(0.0, (float) ($data["limit"] ?? 0)),
 			max(0, (int) ($data["cooldown"] ?? 30)) * 60,
 			$actions
@@ -77,11 +80,19 @@ final class Job{
 
 	/** Experience needed to advance from the given level. */
 	public function experienceFor(int $level) : int{
-		return max(1, (int) round(Formula::value($this->experienceSpec, $level)));
+		return max(1, (int) round(self::evaluate($this->experience, $level)));
 	}
 
 	/** Money bonus at the given level, in percent. */
 	public function multiplier(int $level) : float{
-		return max(-100.0, Formula::value($this->multiplierSpec, $level));
+		return max(-100.0, self::evaluate($this->multiplier, $level));
+	}
+
+	private static function evaluate(Node $formula, int $level) : float{
+		$value = $formula->evaluate($level);
+		if(!is_finite($value)){
+			throw new \InvalidArgumentException("A formula gives no finite number at level $level");
+		}
+		return $value;
 	}
 }
