@@ -36,9 +36,9 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 | --- | --- | --- | --- |
 | `/job` | `advancedjobs.command.job` | `true` | Open the Jobs Manager form. |
 | `/job list` | `advancedjobs.command.job` | `true` | List the jobs and their IDs in chat. |
-| `/job info <job>` | `advancedjobs.command.job` | `true` | Open the details of a job. |
+| `/job info <job>` | `advancedjobs.command.job` | `true` | Show the details of a job in chat. |
 | `/job join <job>` | `advancedjobs.command.job` | `true` | Join a job. |
-| `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job, with confirmation if `confirm-quit` is on. |
+| `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job immediately; `confirm-quit` applies only to the form. |
 
 `<job>` is the job ID or the name shown in your language, in any case.
 
