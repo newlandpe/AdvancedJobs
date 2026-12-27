@@ -46,7 +46,7 @@ final class JobListForm extends SimpleForm{
 			if($store->get($player->getName(), $job->id)->active){
 				$name = $translator->translateFor($player, "menus.list_active", ["job" => $name]);
 			}
-			$this->addButton($name, label: $job->id);
+			ButtonIcon::fromString($job->icon)->addButton($this, $name, $job->id);
 		}
 	}
 }

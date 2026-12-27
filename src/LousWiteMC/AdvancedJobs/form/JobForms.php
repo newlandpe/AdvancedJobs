@@ -43,7 +43,8 @@ final class JobForms{
 		private JobService $service,
 		private ProgressStore $store,
 		private PluginTranslator $translator,
-		private bool $confirmQuit
+		private bool $confirmQuit,
+		private MenuIcons $icons
 	){}
 
 	public function sendJobList(Player $player) : void{
@@ -57,7 +58,7 @@ final class JobForms{
 
 	private function sendJobInfo(Player $player, Job $job) : void{
 		$progress = $this->store->get($player->getName(), $job->id);
-		$player->sendForm(new JobInfoForm($player, $job, $progress, $this->jobs, $this->translator, function(Player $player, ?string $button = null) use ($job) : void{
+		$player->sendForm(new JobInfoForm($player, $job, $progress, $this->jobs, $this->translator, $this->icons, function(Player $player, ?string $button = null) use ($job) : void{
 			if($button === JobInfoForm::TOGGLE){
 				if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
 					$this->sendQuitConfirmation($player, $job);

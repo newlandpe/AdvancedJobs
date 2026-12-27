@@ -42,7 +42,7 @@ final class JobInfoForm extends SimpleForm{
 	public const BACK = "back";
 
 	/** @param \Closure(Player, ?string) : void $onSelect receives TOGGLE, BACK, or null if the window was closed */
-	public function __construct(Player $player, Job $job, JobProgress $progress, JobRegistry $jobs, PluginTranslator $translator, \Closure $onSelect){
+	public function __construct(Player $player, Job $job, JobProgress $progress, JobRegistry $jobs, PluginTranslator $translator, MenuIcons $icons, \Closure $onSelect){
 		parent::__construct($onSelect);
 		$this->setTitle($translator->translateFor($player, "menus.job_title", ["job" => $jobs->getText($job, "name", $player)]));
 
@@ -66,7 +66,8 @@ final class JobInfoForm extends SimpleForm{
 		}
 		$this->setContent($content);
 
-		$this->addButton($translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"), self::IMAGE_TYPE_PATH, "textures/ui/confirm", self::TOGGLE);
-		$this->addButton($translator->translateFor($player, "menus.back_button"), self::IMAGE_TYPE_PATH, "textures/ui/arrow_left", self::BACK);
+		$toggleIcon = $progress->active ? $icons->quit : $icons->join;
+		$toggleIcon->addButton($this, $translator->translateFor($player, $progress->active ? "menus.quit_button" : "menus.join_button"), self::TOGGLE);
+		$icons->back->addButton($this, $translator->translateFor($player, "menus.back_button"), self::BACK);
 	}
 }

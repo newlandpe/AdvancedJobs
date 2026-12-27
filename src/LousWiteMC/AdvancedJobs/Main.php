@@ -32,6 +32,7 @@ use LousWiteMC\AdvancedJobs\command\JobCommand;
 use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
 use LousWiteMC\AdvancedJobs\economy\Payroll;
 use LousWiteMC\AdvancedJobs\form\JobForms;
+use LousWiteMC\AdvancedJobs\form\MenuIcons;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
@@ -83,7 +84,7 @@ class Main extends PluginBase{
 			$this->getLogger()
 		);
 
-		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true)), $this->translator));
+		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons"))), $this->translator));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
 	}
