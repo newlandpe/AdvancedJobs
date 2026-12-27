@@ -284,7 +284,7 @@ class AdvancedJobs extends PluginBase{
 	}
 
 	public function ConfirmOutJob(Player $player, int $jobID) : ModalForm{
-		$form = new ModalForm(function (Player $player, ?bool $data = null) use ($jobID) : void{
+		$form = new ModalForm(function (Player $player, ?bool $data = null) : void{
 			if($data === null) return;
 			if($data == true) {
 				$this->outJob($player);
