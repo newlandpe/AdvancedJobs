@@ -2,7 +2,7 @@
 
 [![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
 
-This plugin lets players on PocketMine-MP servers work as woodcutters, miners, builders, or killers. Each job tracks the player's progress and pays a salary through EconomyAPI when the goal is reached.
+This plugin lets players on PocketMine-MP servers take jobs and earn money through EconomyAPI. Jobs are defined entirely in `Jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
 
 ## Commands & Permissions
 
@@ -14,11 +14,33 @@ This plugin lets players on PocketMine-MP servers work as woodcutters, miners, b
 
 The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `Settings.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
 
-# How to use?
-- Open Jobs Manager by use command: /jobs then if you have a job you can see a manager form of your job. Or if you don't have any jobs, you can see a introduce form for choosing a job. When you done an Progress of your job, you will earn salary! (Money)
+## Jobs
 
-# Images
-![2020-04-12-7.png](https://s1.uphinh.org/2020/04/12/2020-04-12-7.png)
+Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `Settings.yml`). Quitting keeps the level and the limit state.
+
+```yaml
+lumberjack:
+  name: "Lumberjack"
+  information: "Chop birch."
+  max-level: 10
+  experience-per-level: "500 + level * 250"
+  multiplier: "min(level * 5, 30)"
+  limit: 5000
+  cooldown: 30
+  actions:
+    - trigger: block-break
+      targets: ["birch_log"]
+      money: 5
+      experience: 5
+```
+
+The comments in [`Jobs.yml`](resources/Jobs.yml) describe every option.
+
+Blocks that players place and break again count each time, so keep a `limit` on jobs that pay for breaking or placing.
+
+## Upgrading from 0.5.0
+
+Delete the old `Jobs.yml` and `languages/` folder in the plugin data folder so the new ones are created. Players keep their joined job, but its progress starts from level 0. Back up `PlayerData.yml` first.
 
 ## Contributing
 
