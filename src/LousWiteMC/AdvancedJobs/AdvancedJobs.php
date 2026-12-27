@@ -27,6 +27,8 @@ class AdvancedJobs extends PluginBase{
 		$this->data = new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML);
 		$this->saveResource("Jobs.yml");
 		$this->saveResource("Settings.yml");
+		$this->saveResource("languages/en_US.yml");
+		$this->saveResource("languages/uk_UA.yml");
 		$this->saveResource("languages/ru_RU.yml");
 		$this->jobs = new Config($this->getDataFolder() . "Jobs.yml", Config::YAML);
 		$this->st = new Config($this->getDataFolder() . "Settings.yml", Config::YAML);
