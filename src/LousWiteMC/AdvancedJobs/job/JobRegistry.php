@@ -72,6 +72,22 @@ final class JobRegistry{
 		return $this->jobs[$id] ?? null;
 	}
 
+	/** Finds a job by its ID or by the name the player sees, ignoring case. */
+	public function find(string $query, Player $player) : ?Job{
+		$query = mb_strtolower($query);
+		foreach($this->jobs as $job){
+			if(mb_strtolower($job->id) === $query){
+				return $job;
+			}
+		}
+		foreach($this->jobs as $job){
+			if(mb_strtolower($this->getText($job, "name", $player)) === $query){
+				return $job;
+			}
+		}
+		return null;
+	}
+
 	public function getText(Job $job, string $field, Player $player) : string{
 		$fixed = $field === "name" ? $job->name : $job->information;
 		if($fixed !== null){
