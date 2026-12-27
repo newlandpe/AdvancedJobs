@@ -66,7 +66,7 @@ Blocks that players place and break again count each time, so keep a `limit` on 
 
 ## Upgrading from 0.5.0
 
-Delete the old `Jobs.yml` and `languages/` folder in the plugin data folder so the new ones are created. Players keep their joined job, but its progress starts from level 0. Back up `PlayerData.yml` first.
+Delete the old `Jobs.yml` and `languages/` folder in the plugin data folder so the new ones are created. Players keep their joined job, but its progress starts from level 0. Back up `PlayerData.yml` first; the plugin renames it to `players.yml` on startup.
 
 ## Contributing
 
