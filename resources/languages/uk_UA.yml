@@ -10,7 +10,12 @@ messages:
   job_not_found: "Роботу \"%job%\" не знайдено. Перегляньте /job list."
   already_joined: "Ви вже працюєте на роботі %job%."
   not_joined: "Ви не працюєте на роботі %job%."
+  list_title: "Роботи сервера:"
   list_entry: "%job% (%id%)"
+  list_entry_active: "✔ %job% (%id%)"
+  info: "%job%\nОпис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"
+  info_limit: "Ліміт: %earned%/%limit%\nПісля досягнення ліміту робота не платитиме %minutes% хв."
+  info_blocked: "Пауза: залишилося %minutes% хв."
 
 menus:
   list_title: "Роботи сервера"
