@@ -1,6 +1,7 @@
 <?php
 namespace LousWiteMC\AdvancedJobs;
 
+use Newlandpe\Language\PluginTranslator;
 use pocketmine\plugin\PluginBase;
 use pocketmine\Server;
 use pocketmine\player\Player;
@@ -13,7 +14,7 @@ class AdvancedJobs extends PluginBase{
 
 	public $data;
 	public $jobs;
-	public $settings;
+	private PluginTranslator $translator;
 	public $money;
 	public $st;
 
@@ -26,11 +27,19 @@ class AdvancedJobs extends PluginBase{
 		$this->data = new Config($this->getDataFolder() . "PlayerData.yml", Config::YAML);
 		$this->saveResource("Jobs.yml");
 		$this->saveResource("Settings.yml");
-		$this->saveResource("Language.yml");
+		$this->saveResource("languages/ru_RU.yml");
 		$this->jobs = new Config($this->getDataFolder() . "Jobs.yml", Config::YAML);
 		$this->st = new Config($this->getDataFolder() . "Settings.yml", Config::YAML);
-		$this->settings = new Config($this->getDataFolder() . "Language.yml");
+		$this->translator = PluginTranslator::fromDirectory(
+			$this,
+			$this->getDataFolder() . "languages",
+			defaultLocale: (string) $this->st->get("language", "en_US")
+		);
 		$this->money = $this->getServer()->getPluginManager()->getPlugin("EconomyAPI");
+	}
+
+	public function translate(?CommandSender $sender, string $key, array $args = []) : string{
+		return $this->translator->translateFor($sender, $key, $args);
 	}
 
 	public function debug(Player $player) : string{
@@ -156,7 +165,7 @@ class AdvancedJobs extends PluginBase{
 		$this->setProgress($player, $this->getProgress($player) + 1);
 		$jobProgress = $this->getProgress($player);
 		$jobNextProgress = $this->getNextProgress($player);
-		$popup = str_replace(["{Progress}", "{NextProgress}"], [$jobProgress, $jobNextProgress], $this->settings->get("Working-Popup"));
+		$popup = $this->translate($player, "messages.work_progress", ["progress" => $jobProgress, "next_progress" => $jobNextProgress]);
 		$player->sendPopup($popup);
 		$jobID = $this->getJobID($player);
 		if($jobProgress >= $jobNextProgress){
@@ -173,7 +182,7 @@ class AdvancedJobs extends PluginBase{
 		$this->setSalary($player, $nextSalary);
 		$this->setNextDefaultProgress($player, $this->getDefaultNextProgress($player) + 1);
 		$this->money->addMoney($player, $jobSalary);
-		$msg = str_replace(["\n", "{Salary}"], ["\n", $jobSalary], $this->settings->get("Done-Progress-Message"));
+		$msg = $this->translate($player, "messages.work_done", ["salary" => $jobSalary]);
 		$player->sendMessage($msg);
 	}
 
@@ -207,9 +216,9 @@ class AdvancedJobs extends PluginBase{
 			}
 			return;
 		});
-		$form->setTitle($this->settings->get("IntroForm-Title"));
-		$form->setContent($this->settings->get("IntroForm-Content"));
-		$form->addButton($this->settings->get("IntroForm-ChooseJob-Button"));
+		$form->setTitle($this->translate($player, "menus.intro_title"));
+		$form->setContent($this->translate($player, "menus.intro_content"));
+		$form->addButton($this->translate($player, "menus.intro_button"));
 		$player->sendForm($form);
 		return $form;
 	}
@@ -229,9 +238,9 @@ class AdvancedJobs extends PluginBase{
 			}
 			return;
 		});
-		$form->setTitle($this->settings->get("ManagerForm-Title"));
-		$form->setContent(str_replace(["{JobName}", "{JobInformation}", "{JobProgress}", "{JobNextProgress}", "\n", "{Salary}"], [$jobName, $jobInf, $jobProgress, $jobNextProgress, "\n", $salary], $this->settings->get("ManagerForm-Content")));
-		$form->addButton($this->settings->get("ManagerForm-QuitJob-Button"));
+		$form->setTitle($this->translate($player, "menus.manager_title"));
+		$form->setContent($this->translate($player, "menus.manager_content", ["job" => $jobName, "info" => $jobInf, "progress" => $jobProgress, "next_progress" => $jobNextProgress, "salary" => $salary]));
+		$form->addButton($this->translate($player, "menus.manager_button"));
 		$player->sendForm($form);
 		return $form;
 	}
@@ -250,11 +259,11 @@ class AdvancedJobs extends PluginBase{
 			$jobID = $data["jobID"] + 1;
 			$this->joinJob($player, $jobID);
 			$jobName = $this->getJobName($jobID);
-			$player->sendMessage(str_replace("{JobName}", $jobName, $this->settings->get("ChoosedJob-Message")));
+			$player->sendMessage($this->translate($player, "messages.joined", ["job" => $jobName]));
 		});
-		$form->setTitle($this->settings->get("ChooseJobForm-Title"));
-		$form->addLabel($this->settings->get("ChooseJobForm-Content"));
-		$form->addDropdown($this->settings->get("ChooseJobForm-Dropdown"), $this->getButtons(), null, "jobID");
+		$form->setTitle($this->translate($player, "menus.choose_title"));
+		$form->addLabel($this->translate($player, "menus.choose_content"));
+		$form->addDropdown($this->translate($player, "menus.choose_dropdown"), $this->getButtons(), null, "jobID");
 		$player->sendForm($form);
 		return $form;
 	}
@@ -264,15 +273,15 @@ class AdvancedJobs extends PluginBase{
 			if($data === null) return;
 			if($data == true) {
 				$this->outJob($player);
-				$player->sendMessage($this->settings->get("Success-OutJob-Message"));
+				$player->sendMessage($this->translate($player, "messages.quit"));
 				return;
 			}
 			return;
 		});
-		$form->setTitle($this->settings->get("OutJobForm-Title"));
-		$form->setContent(str_replace("{JobName}", $this->jobs->get($jobID)["Name"], $this->settings->get("OutJobForm-Content")));
-		$form->setButton1($this->settings->get("Yes-Button"));
-		$form->setButton2($this->settings->get("No-Button"));
+		$form->setTitle($this->translate($player, "menus.quit_title"));
+		$form->setContent($this->translate($player, "menus.quit_content", ["job" => $this->getJobName($jobID)]));
+		$form->setButton1($this->translate($player, "menus.yes_button"));
+		$form->setButton2($this->translate($player, "menus.no_button"));
 		$player->sendForm($form);
 		return $form;
 	}
