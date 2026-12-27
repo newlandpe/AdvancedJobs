@@ -1,0 +1,35 @@
+messages:
+  command_only_for_players: "Please use this command in-game."
+  no_permission: "You do not have permission to run this command."
+  joined: "§7[§l§6Jobs§r§7] §fYou have §asuccessfully §fjoined the job §b%job%§r§f!§r\n§fUse §c/job§f to see the details and your progress!"
+  quit: "§7[§l§6Jobs§r§7] §fYou have §asuccessfully §fquit your job!"
+  work_progress: "§l§a> §fJob progress: §g%progress%§7/§e%next_progress%"
+  work_done: "§7[§l§6Jobs§r§7] §fYou have §asuccessfully §fcompleted your task! Your salary: §b%salary%§r§f$§r\n§fUse §c/job§f to see your new progress!"
+  kill_reward: "+%money%$ for your job!"
+menus:
+  intro_title: "§l§bPie§6Mine §0> §r§0Jobs Manager"
+  intro_content: "§fYou §cdo not have §fa job!§r\nJoin one now to earn money by mining, fighting players and more§7…"
+  intro_button: "§l§0Want to get a job?"
+  manager_title: "§l§bPie§6Mine §0> §r§0Jobs Manager"
+  manager_content: "§fYour job: §b%job%§r\n§fProgress: §g%progress%§7/§e%next_progress%§r\n\n§fWhat to do: §o%info%"
+  manager_button: "§l§0Want to quit?"
+  choose_title: "§l§bPie§6Mine §0> §r§0Jobs Manager"
+  choose_content: "§fChoose the job you want to take"
+  choose_dropdown: "\n§fSelect a vacancy from the list:"
+  quit_title: "§l§bPie§6Mine §0> §r§0Jobs Manager"
+  quit_content: "§fAre you sure you want to quit the job §b%job%§f?§r\nYour current progress will be reset!"
+  yes_button: "§l§aYes"
+  no_button: "§l§cNo, I changed my mind"
+jobs:
+  1:
+    name: "Woodcutter"
+    information: "Chop down trees to make progress and earn more money!"
+  2:
+    name: "Assassin"
+    information: "Kill other players to earn money."
+  3:
+    name: "Miner"
+    information: "Go mining to make progress and earn more money!"
+  4:
+    name: "Builder"
+    information: "Build things to make progress and earn more money!"
