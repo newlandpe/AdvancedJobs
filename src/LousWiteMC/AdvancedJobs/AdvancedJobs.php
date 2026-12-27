@@ -31,10 +31,6 @@ class AdvancedJobs extends PluginBase{
 		$this->st = new Config($this->getDataFolder() . "Settings.yml", Config::YAML);
 		$this->settings = new Config($this->getDataFolder() . "Language.yml");
 		$this->money = $this->getServer()->getPluginManager()->getPlugin("EconomyAPI");
-		if(is_null($this->money)){
-			$this->getServer()->getPluginManager()->disablePlugin($this);
-			$this->getServer()->getLogger()->notice("[AdvancedJobs] This plugin required EconomyAPI plugin!\n[AdvancedJobs] You can install it at https://poggit.pmmp.io/p/EconomyAPI/5.7.3-PM4");
-		}
 	}
 
 	public function debug(Player $player) : string{

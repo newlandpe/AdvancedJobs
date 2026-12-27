@@ -1,13 +1,14 @@
 ﻿name: AdvancedJobs
 main: LousWiteMC\AdvancedJobs\AdvancedJobs
-version: 0.4.1-PM4
-api: [3.11.4, 4.0.0]
+version: 0.5.0
+api: 5.0.0
 author: [LousWiteMC, NewLand]
+depend: [EconomyAPI]
 
 commands:
   job:
     usage: /job
-    description: "§gОткрывает UI-форму Менеджера по работе"
+    description: "Open the Jobs Manager form."
     permission: advancedjobs.job
 permissions:
   advancedjobs.job:
