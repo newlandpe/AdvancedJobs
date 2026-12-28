@@ -48,7 +48,7 @@ final class JobForms{
 	){}
 
 	public function sendJobList(Player $player) : void{
-		$player->sendForm(new JobListForm($player, $this->jobs, $this->store, $this->translator, function(Player $player, ?string $id = null) : void{
+		$player->sendForm(new JobListForm($player, $this->jobs, $this->store, $this->translator, $this->icons, function(Player $player, ?string $id = null) : void{
 			$job = $id === null ? null : $this->jobs->get($id);
 			if($job !== null){
 				$this->sendJobInfo($player, $job);

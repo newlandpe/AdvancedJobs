@@ -46,6 +46,10 @@ final class ButtonIcon{
 		return new self($isUrl ? SimpleForm::IMAGE_TYPE_URL : SimpleForm::IMAGE_TYPE_PATH, $value);
 	}
 
+	public function isEmpty() : bool{
+		return $this->type === -1;
+	}
+
 	public function addButton(SimpleForm $form, string $text, string $label) : void{
 		$form->addButton($text, $this->type, $this->data, $label);
 	}

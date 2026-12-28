@@ -34,7 +34,8 @@ final class MenuIcons{
 	private function __construct(
 		public readonly ButtonIcon $join,
 		public readonly ButtonIcon $quit,
-		public readonly ButtonIcon $back
+		public readonly ButtonIcon $back,
+		public readonly ButtonIcon $active
 	){}
 
 	/** @param mixed $config the "button-icons" section of config.yml */
@@ -43,7 +44,8 @@ final class MenuIcons{
 		return new self(
 			ButtonIcon::fromString((string) ($config["join"] ?? "")),
 			ButtonIcon::fromString((string) ($config["quit"] ?? "")),
-			ButtonIcon::fromString((string) ($config["back"] ?? ""))
+			ButtonIcon::fromString((string) ($config["back"] ?? "")),
+			ButtonIcon::fromString((string) ($config["active"] ?? ""))
 		);
 	}
 }
