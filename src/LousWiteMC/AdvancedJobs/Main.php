@@ -99,7 +99,8 @@ class Main extends PluginBase{
 		);
 
 		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")));
-		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator, $migrator));
+		$interfaceMode = strtolower((string) $this->settings->get("interface-mode", JobCommand::MODE_BOTH));
+		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator, $migrator, $interfaceMode));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
 	}

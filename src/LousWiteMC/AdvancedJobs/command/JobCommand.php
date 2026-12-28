@@ -44,6 +44,13 @@ use pocketmine\plugin\PluginOwned;
 
 final class JobCommand extends Command implements PluginOwned{
 
+	public const MODE_BOTH = "both";
+	public const MODE_FORMS = "forms";
+	public const MODE_COMMANDS = "commands";
+
+	/** @var list<string> */
+	public const MODES = [self::MODE_BOTH, self::MODE_FORMS, self::MODE_COMMANDS];
+
 	public function __construct(
 		private Main $plugin,
 		private JobForms $forms,
@@ -51,9 +58,18 @@ final class JobCommand extends Command implements PluginOwned{
 		private JobService $service,
 		private ProgressStore $store,
 		private PluginTranslator $translator,
-		private ProgressMigrator $migrator
+		private ProgressMigrator $migrator,
+		private string $mode = self::MODE_BOTH
 	){
-		parent::__construct("job", "Browse, join and quit jobs", "/job [list|info|join|quit] [job]", ["jobs"]);
+		if(!in_array($this->mode, self::MODES, true)){
+			throw new \RuntimeException("Unknown interface-mode '{$this->mode}', use " . implode(", ", self::MODES));
+		}
+		$usage = match($this->mode){
+			self::MODE_FORMS => "/job",
+			self::MODE_COMMANDS => "/job <list|info|join|quit> [job]",
+			default => "/job [list|info|join|quit] [job]"
+		};
+		parent::__construct("job", "Browse, join and quit jobs", $usage, ["jobs"]);
 		$this->setPermission("advancedjobs.command.job");
 	}
 
@@ -67,7 +83,15 @@ final class JobCommand extends Command implements PluginOwned{
 			return true;
 		}
 		if($args === []){
-			$this->forms->sendJobList($sender);
+			if($this->mode === self::MODE_COMMANDS){
+				$this->sendUsage($sender);
+			}else{
+				$this->forms->sendJobList($sender);
+			}
+			return true;
+		}
+		if($this->mode === self::MODE_FORMS){
+			$this->sendUsage($sender);
 			return true;
 		}
 
@@ -79,7 +103,7 @@ final class JobCommand extends Command implements PluginOwned{
 		//job names may contain spaces
 		$query = implode(" ", $args);
 		if(!in_array($action, ["info", "join", "quit"], true) || $query === ""){
-			$sender->sendMessage($this->translator->translateFor($sender, "messages.usage"));
+			$this->sendUsage($sender);
 			return true;
 		}
 		$job = $this->jobs->find($query, $sender);
@@ -94,6 +118,15 @@ final class JobCommand extends Command implements PluginOwned{
 			"quit" => $this->service->quit($sender, $job)
 		};
 		return true;
+	}
+
+	private function sendUsage(CommandSender $sender) : void{
+		$key = match($this->mode){
+			self::MODE_FORMS => "messages.usage_forms",
+			self::MODE_COMMANDS => "messages.usage_commands",
+			default => "messages.usage"
+		};
+		$sender->sendMessage($this->translator->translateFor($sender, $key));
 	}
 
 	/** @param list<string> $args */
