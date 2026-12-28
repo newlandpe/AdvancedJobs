@@ -40,7 +40,7 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 | `/job join <job>` | `advancedjobs.command.job` | `true` | Join a job. |
 | `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job immediately; `confirm-quit` applies only to the form. |
 
-`<job>` is the job ID or the name shown in your language, in any case.
+`<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
 ## Languages
 
