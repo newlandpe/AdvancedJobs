@@ -44,6 +44,8 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 
 `<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
+Set `interface-mode` in `config.yml` to `both` (default), `forms` (only `/job` opens the form), or `commands` (only text subcommands; `/job` shows usage). `/job migrate` works in all modes.
+
 ## Languages
 
 The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client language; `language` in `config.yml` sets the fallback. To add a language, create a file in `languages/` named after its locale.
