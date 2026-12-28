@@ -37,7 +37,7 @@ use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use LousWiteMC\AdvancedJobs\progress\YamlProgressStore;
+use LousWiteMC\AdvancedJobs\progress\FileProgressStore;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerLoginEvent;
@@ -77,7 +77,7 @@ class Main extends PluginBase{
 			rename($oldPlayerFile, $playerFile);
 		}
 
-		$this->store = new YamlProgressStore(new Config($playerFile, Config::YAML));
+		$this->store = new FileProgressStore(new Config($playerFile, Config::YAML));
 
 		$pluginManager = $this->getServer()->getPluginManager();
 		$pluginManager->registerEvent(PlayerLoginEvent::class, function(PlayerLoginEvent $e) : void{

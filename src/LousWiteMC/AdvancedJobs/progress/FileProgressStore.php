@@ -30,8 +30,8 @@ namespace LousWiteMC\AdvancedJobs\progress;
 
 use pocketmine\utils\Config;
 
-/** Persists player progress in players.yml. */
-final class YamlProgressStore implements ProgressStore{
+/** Persists player progress in a PocketMine Config file (YAML or JSON). */
+final class FileProgressStore implements ProgressStore{
 
 	/** Job numbers used by versions before 0.6.0 */
 	private const LEGACY_IDS = [1 => "woodcutter", 2 => "killer", 3 => "miner", 4 => "builder"];
@@ -63,11 +63,11 @@ final class YamlProgressStore implements ProgressStore{
 	}
 
 	public function load(string $player) : void{
-		//all data is already loaded from players.yml in the constructor
+		//all data is already loaded from the file in the constructor
 	}
 
 	public function unload(string $player) : void{
-		//kept in memory until save() writes the full YAML file
+		//kept in memory until save() writes the full file
 	}
 
 	public function get(string $player, string $job) : JobProgress{
