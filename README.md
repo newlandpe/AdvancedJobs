@@ -244,7 +244,7 @@ $pluginManager->registerEvents(new MyJobLevelUpListener(), $this);
 
 ## Supported ScoreHud Tags
 
-AdvancedJobs provides tags for integration with [ScoreHud](https://github.com/Ifera/ScoreHud), displaying a player's active jobs and progress on scoreboards. When a player has no active job, `{advancedjobs.job}` uses `scorehud.none` from the language files (`None` / `Немає` by default). For players with multiple active jobs, the progress tags reflect the first active job.
+AdvancedJobs provides tags for integration with [ScoreHud](https://github.com/AxolotlBucketLabs/ScoreHud), displaying a player's active jobs and progress on scoreboards. When a player has no active job, `{advancedjobs.job}` uses `scorehud.none` from the language files (`None` / `Немає` by default). For players with multiple active jobs, the progress tags reflect the first active job.
 
 | Tag | Description |
 | --- | --- |
