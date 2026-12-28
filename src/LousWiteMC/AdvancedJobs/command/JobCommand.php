@@ -50,7 +50,7 @@ final class JobCommand extends Command implements PluginOwned{
 		private ProgressStore $store,
 		private PluginTranslator $translator
 	){
-		parent::__construct("job", "Browse, join and quit jobs", "/job [list|info|join|quit] [job]");
+		parent::__construct("job", "Browse, join and quit jobs", "/job [list|info|join|quit] [job]", ["jobs"]);
 		$this->setPermission("advancedjobs.command.job");
 	}
 
