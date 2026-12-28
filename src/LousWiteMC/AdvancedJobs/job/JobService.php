@@ -36,6 +36,7 @@ use LousWiteMC\AdvancedJobs\event\JobRewardEvent;
 use LousWiteMC\AdvancedJobs\progress\JobProgress;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use Newlandpe\Language\PluginTranslator;
+use pocketmine\console\ConsoleCommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
 
@@ -111,6 +112,7 @@ final class JobService{
 		if($leveledUp){
 			(new JobLevelUpEvent($player, $job, $oldLevel, $progress->level))->call();
 			$player->sendMessage($this->translator->translateFor($player, "messages.level_up", ["job" => $name, "level" => $progress->level]));
+			$this->grantLevelUpRewards($player, $job, $name, $oldLevel, $progress->level);
 		}
 		if(!$wasBlocked && $progress->cooldownLeft($now) > 0){
 			$player->sendMessage($this->translator->translateFor($player, "messages.limit_reached", ["job" => $name, "minutes" => intdiv($job->cooldown, 60)]));
@@ -168,6 +170,35 @@ final class JobService{
 		}
 		$this->store->markDirty($player->getName(), $job->id);
 		$this->notify($player, $job, "messages.quit");
+	}
+
+	private function grantLevelUpRewards(Player $player, Job $job, string $jobName, int $oldLevel, int $newLevel) : void{
+		$bonusMoney = 0.0;
+		$console = null;
+		for($level = $oldLevel + 1; $level <= $newLevel; $level++){
+			$bonusMoney += $job->levelUpMoney($level);
+			$commands = $job->levelUpCommands($level);
+			if($commands !== []){
+				$server = $player->getServer();
+				$console ??= new ConsoleCommandSender($server, $server->getLanguage());
+				foreach($commands as $template){
+					$command = strtr($template, [
+						"%player%" => $player->getName(),
+						"%job%" => $jobName,
+						"%id%" => $job->id,
+						"%level%" => (string) $level,
+					]);
+					$server->dispatchCommand($console, $command);
+				}
+			}
+		}
+		if($bonusMoney > 0){
+			$this->payroll->pay($player, $bonusMoney, function(bool $success, float $paid) use ($player, $jobName, $newLevel) : void{
+				if($success && $paid > 0 && $player->isConnected()){
+					$player->sendMessage($this->translator->translateFor($player, "messages.level_up_money", ["job" => $jobName, "money" => $paid, "level" => $newLevel]));
+				}
+			});
+		}
 	}
 
 	private function notify(Player $player, Job $job, string $key) : void{
