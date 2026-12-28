@@ -34,9 +34,18 @@ button-icons:
   back: "textures/ui/arrow_left"
   active: ""
 
-# How player progress is stored: yaml, json
+# How player progress is stored: yaml, json, sqlite, mysql
 storage:
   type: yaml
+  sqlite:
+    file: players.sqlite
+  mysql:
+    host: 127.0.0.1
+    username: root
+    password: ""
+    schema: advancedjobs
+    port: 3306
+  worker-limit: 1
 
 # Fallback language used when the player's client language is not available
 language: en_US
