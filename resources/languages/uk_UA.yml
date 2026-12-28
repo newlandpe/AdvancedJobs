@@ -60,3 +60,6 @@ jobs:
   farmer:
     name: "Фермер"
     information: "Збирайте дозрілий урожай."
+
+scorehud:
+  none: "Немає"

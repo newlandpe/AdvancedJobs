@@ -60,3 +60,6 @@ jobs:
   farmer:
     name: "Farmer"
     information: "Harvest fully grown crops."
+
+scorehud:
+  none: "None"
