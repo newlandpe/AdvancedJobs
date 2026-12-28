@@ -10,7 +10,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 - **Flexible Targets:** Select blocks, items, and mobs by name or wildcard, exclude some of them, and count only fully grown crops.
 - **Levels and Multipliers:** Set the maximum level, the experience per level, and the money bonus as numbers, lists, or formulas.
 - **Earning Limits:** Pause a job's payments for a cooldown after it reaches its limit.
-- **Multiple Jobs:** Let players hold several jobs at once, with an optional maximum; progress is kept after quitting.
+- **Multiple Jobs:** Let players hold several jobs at once, with an optional maximum and configurable progress reset on quit.
 - **Economy Support:** Pay salaries through EconomyAPI, BedrockEconomy, SimpleEconomy, or EconomyProviderAPI.
 - **World Restrictions:** Disable progress in selected worlds and, by default, in creative mode.
 - **In-Game Forms:** Browse, join, and quit jobs with `/job`.
@@ -48,7 +48,7 @@ The plugin ships with `en_US` and `uk_UA`. Messages follow the player's client l
 
 ## Jobs
 
-Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `config.yml`). Quitting keeps the level and the limit state.
+Run `/job`, pick a job and join it. Several jobs can be active at once (see `max-jobs` in `config.yml`). By default, quitting keeps the level, experience, and limit state; each can be reset individually via `reset-on-quit` in `config.yml`.
 
 ```yaml
 lumberjack:
