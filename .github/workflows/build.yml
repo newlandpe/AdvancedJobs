@@ -27,6 +27,7 @@ jobs:
             AxolotlBucketLabs/BedrockEconomy@main
             AxolotlBucketLabs/SimpleEconomy@main
             AxolotlBucketLabs/EconomyProviderAPI@main
+            Ifera/ScoreHud
 
       - name: Upload PHAR artifact
         uses: actions/upload-artifact@v7
