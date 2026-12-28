@@ -320,6 +320,7 @@ scoreboard:
 
 ## Migration
 
+- [From 0.12.0](docs/migration/from-0.12.0.md)
 - [From 0.11.0](docs/migration/from-0.11.0.md)
 - [From 0.10.0](docs/migration/from-0.10.0.md)
 - [From 0.9.0](docs/migration/from-0.9.0.md)
