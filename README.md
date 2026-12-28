@@ -40,7 +40,7 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 | `/job info <job>` | `advancedjobs.command.job` | `true` | Show the details of a job in chat. |
 | `/job join <job>` | `advancedjobs.command.job` | `true` | Join a job. |
 | `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job immediately; `confirm-quit` applies only to the form. |
-| `/job migrate <yaml\|json\|sqlite\|mysql>` | `advancedjobs.command.migrate` | `op` | Migrate player progress to another storage backend and update `config.yml`. Works from the console. |
+| `/job migrate <yaml\|json\|sqlite\|mysql>` | `advancedjobs.command.migrate` | `op` | Migrate player progress to another storage backend and update `config.yml`. |
 
 `<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
