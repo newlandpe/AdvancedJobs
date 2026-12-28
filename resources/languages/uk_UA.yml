@@ -19,6 +19,7 @@ messages:
 
 menus:
   list_title: "Роботи сервера"
+  list_content: "Оберіть роботу, щоб переглянути деталі, влаштуватися або звільнитися."
   list_active: "✔ %job%"
   job_title: "Робота: %job%"
   job_content: "Опис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"

@@ -19,6 +19,7 @@ messages:
 
 menus:
   list_title: "Server jobs"
+  list_content: "Choose a job to view its details, join, or quit."
   list_active: "✔ %job%"
   job_title: "Job: %job%"
   job_content: "Description: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
