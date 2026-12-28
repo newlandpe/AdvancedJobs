@@ -32,7 +32,7 @@ use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use pocketmine\player\Player;
 
 /** The forms opened by /job. */
@@ -42,14 +42,14 @@ final class JobForms{
 		private JobRegistry $jobs,
 		private JobService $service,
 		private ProgressStore $store,
-		private PluginTranslator $translator,
+		private TranslatorInterface $translator,
 		private bool $confirmQuit,
 		private MenuIcons $icons,
 		private int $maxJobs = 0,
 		private bool $directActiveJobForm = true
 	){}
 
-	public function reload(PluginTranslator $translator, bool $confirmQuit, MenuIcons $icons, int $maxJobs, bool $directActiveJobForm) : void{
+	public function reload(TranslatorInterface $translator, bool $confirmQuit, MenuIcons $icons, int $maxJobs, bool $directActiveJobForm) : void{
 		$this->translator = $translator;
 		$this->confirmQuit = $confirmQuit;
 		$this->icons = $icons;

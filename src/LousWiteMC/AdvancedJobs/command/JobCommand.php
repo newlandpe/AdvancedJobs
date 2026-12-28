@@ -36,7 +36,7 @@ use LousWiteMC\AdvancedJobs\Main;
 use LousWiteMC\AdvancedJobs\progress\ProgressMigrator;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use LousWiteMC\AdvancedJobs\progress\ProgressStoreFactory;
-use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
@@ -57,7 +57,7 @@ final class JobCommand extends Command implements PluginOwned{
 		private JobRegistry $jobs,
 		private JobService $service,
 		private ProgressStore $store,
-		private PluginTranslator $translator,
+		private TranslatorInterface $translator,
 		private ProgressMigrator $migrator,
 		private string $mode = self::MODE_BOTH
 	){
@@ -68,7 +68,7 @@ final class JobCommand extends Command implements PluginOwned{
 		$this->setPermission("advancedjobs.command.job");
 	}
 
-	public function setTranslator(PluginTranslator $translator) : void{
+	public function setTranslator(TranslatorInterface $translator) : void{
 		$this->translator = $translator;
 	}
 

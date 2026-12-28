@@ -30,7 +30,7 @@ namespace LousWiteMC\AdvancedJobs\form;
 
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use jojoe77777\FormAPI\SimpleForm;
 use pocketmine\player\Player;
 
@@ -38,7 +38,7 @@ use pocketmine\player\Player;
 final class JobListForm extends SimpleForm{
 
 	/** @param \Closure(Player, ?string) : void $onSelect receives the job ID, or null if the window was closed */
-	public function __construct(Player $player, JobRegistry $jobs, ProgressStore $store, PluginTranslator $translator, MenuIcons $icons, \Closure $onSelect){
+	public function __construct(Player $player, JobRegistry $jobs, ProgressStore $store, TranslatorInterface $translator, MenuIcons $icons, \Closure $onSelect){
 		parent::__construct($onSelect);
 		$this->setTitle($translator->translateFor($player, "forms.list_title"));
 		$this->setContent($translator->translateFor($player, "forms.list_content"));

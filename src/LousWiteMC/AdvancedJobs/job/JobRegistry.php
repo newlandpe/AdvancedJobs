@@ -28,7 +28,7 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\job;
 
-use Newlandpe\Language\PluginTranslator;
+use LousWiteMC\AdvancedJobs\i18n\PrefixedTranslator;
 use pocketmine\player\Player;
 
 /** Holds the jobs described in jobs.yml. */
@@ -37,9 +37,9 @@ final class JobRegistry{
 	/** @var array<string, Job> */
 	private array $jobs = [];
 
-	public function __construct(private PluginTranslator $translator){}
+	public function __construct(private PrefixedTranslator $translator){}
 
-	public function setTranslator(PluginTranslator $translator) : void{
+	public function setTranslator(PrefixedTranslator $translator) : void{
 		$this->translator = $translator;
 	}
 

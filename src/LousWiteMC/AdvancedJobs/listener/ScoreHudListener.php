@@ -38,7 +38,7 @@ use LousWiteMC\AdvancedJobs\event\JobRewardEvent;
 use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use pocketmine\event\Listener;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\player\Player;
@@ -55,10 +55,10 @@ final class ScoreHudListener implements Listener{
 		private PluginBase $plugin,
 		private JobRegistry $jobs,
 		private ProgressStore $store,
-		private PluginTranslator $translator
+		private TranslatorInterface $translator
 	){}
 
-	public function reload(PluginTranslator $translator) : void{
+	public function reload(TranslatorInterface $translator) : void{
 		$this->translator = $translator;
 		foreach($this->plugin->getServer()->getOnlinePlayers() as $player){
 			$this->scheduleUpdate($player);

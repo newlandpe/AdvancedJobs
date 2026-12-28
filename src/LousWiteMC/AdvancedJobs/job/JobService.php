@@ -35,7 +35,7 @@ use LousWiteMC\AdvancedJobs\event\JobQuitEvent;
 use LousWiteMC\AdvancedJobs\event\JobRewardEvent;
 use LousWiteMC\AdvancedJobs\progress\JobProgress;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use Newlandpe\Language\PluginTranslator;
+use Newlandpe\Language\TranslatorInterface;
 use pocketmine\console\ConsoleCommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
@@ -47,11 +47,11 @@ final class JobService{
 		private JobRegistry $jobs,
 		private ProgressStore $store,
 		private Payroll $payroll,
-		private PluginTranslator $translator,
+		private TranslatorInterface $translator,
 		private Config $settings
 	){}
 
-	public function setTranslator(PluginTranslator $translator) : void{
+	public function setTranslator(TranslatorInterface $translator) : void{
 		$this->translator = $translator;
 	}
 

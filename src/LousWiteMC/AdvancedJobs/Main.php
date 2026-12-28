@@ -34,6 +34,7 @@ use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
 use LousWiteMC\AdvancedJobs\economy\Payroll;
 use LousWiteMC\AdvancedJobs\form\JobForms;
 use LousWiteMC\AdvancedJobs\form\MenuIcons;
+use LousWiteMC\AdvancedJobs\i18n\PrefixedTranslator;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
@@ -57,7 +58,7 @@ class Main extends PluginBase{
 	private ?AdvancedJobsAPI $api = null;
 	private JobRegistry $jobs;
 	private ProgressStore $store;
-	private PluginTranslator $translator;
+	private PrefixedTranslator $translator;
 	private Config $settings;
 	private Payroll $payroll;
 	private JobService $service;
@@ -80,11 +81,11 @@ class Main extends PluginBase{
 		}
 
 		$this->settings = new Config($this->getDataFolder() . "config.yml", Config::YAML);
-		$this->translator = PluginTranslator::fromDirectory(
+		$this->translator = new PrefixedTranslator(PluginTranslator::fromDirectory(
 			$this,
 			$this->getDataFolder() . "languages",
 			defaultLocale: (string) $this->settings->get("language", "en_US")
-		);
+		));
 
 		$this->payroll = new Payroll(EconomyFactory::create(
 			$this->getServer()->getPluginManager(),
@@ -146,11 +147,11 @@ class Main extends PluginBase{
 			(string) $newConfig->get("economy", "auto"),
 			(string) $newConfig->get("economyproviderapi-backend", "xp")
 		);
-		$translator = PluginTranslator::fromDirectory(
+		$translator = new PrefixedTranslator(PluginTranslator::fromDirectory(
 			$this,
 			$this->getDataFolder() . "languages",
 			defaultLocale: (string) $newConfig->get("language", "en_US")
-		);
+		));
 		$jobsConfig = (new Config($this->getDataFolder() . "jobs.yml", Config::YAML))->getAll();
 
 		$this->settings->reload();
