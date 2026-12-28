@@ -120,6 +120,36 @@ Available methods on `AdvancedJobsAPI`:
 - `$api->getJobName(Job $job, Player $player): string` — return the localized job name for a player.
 - `$api->joinJob(Player $player, Job $job): void` — join a job (fires `JobJoinEvent` and checks `max-jobs`).
 - `$api->quitJob(Player $player, Job $job): void` — quit a job (fires `JobQuitEvent` and applies `reset-on-quit`).
+- `$api->trigger(Player $player, string $trigger, array $targets = []): void` — fire an external trigger (see below).
+
+### External Triggers
+
+The server core has no events for fishing, breeding, enchanting, or smelting with a known player, so jobs cannot listen to them directly. Another plugin can declare its own trigger and fire it from its own events:
+
+```php
+use LousWiteMC\AdvancedJobs\listener\ExternalTriggers;
+use LousWiteMC\AdvancedJobs\Main as AdvancedJobsMain;
+
+// In onLoad() or onEnable(); add AdvancedJobs to "load-before" in your plugin.yml
+// so this runs before jobs.yml is loaded, otherwise jobs using it are skipped.
+ExternalTriggers::register("fish");
+
+// Later, from your own event handler:
+AdvancedJobsMain::getInstance()?->getApi()?->trigger($player, "fish", ["salmon"]);
+```
+
+Then use it in `jobs.yml` like any built-in trigger:
+
+```yaml
+fisher:
+  actions:
+    - trigger: fish
+      targets: ["salmon", "cod"]
+      money: 10
+      experience: 5
+```
+
+Names in `trigger()` are matched against `targets` and `exclude` (wildcards work). `trigger()` throws `InvalidArgumentException` for a trigger that was not registered. Built-in trigger names cannot be registered. `ExternalTriggers::unregister()` removes a trigger.
 
 ## Events
 
