@@ -75,6 +75,34 @@ The comments in [`jobs.yml`](resources/jobs.yml) describe every option.
 
 Blocks that players place and break again count each time, so keep a `limit` on jobs that pay for breaking or placing.
 
+## Developer API
+
+### `AdvancedJobsAPI` Facade
+
+Access the public developer API through `Main::getInstance()?->getApi()`:
+
+```php
+use LousWiteMC\AdvancedJobs\Main as AdvancedJobsMain;
+
+$api = AdvancedJobsMain::getInstance()?->getApi();
+if ($api !== null) {
+    $activeJobs = $api->getActiveJobs($player);
+    $hasMiner = $api->hasJob($player, "miner");
+    $progress = $api->getProgress($player, "miner"); // detached copy
+}
+```
+
+Available methods on `AdvancedJobsAPI`:
+
+- `$api->getJobs(): array<string, Job>` — return all loaded jobs keyed by ID.
+- `$api->getJob(string $id): ?Job` — look up a job by its ID.
+- `$api->getActiveJobs(Player|string $player): list<Job>` — return the player's active jobs.
+- `$api->hasJob(Player|string $player, string $jobId): bool` — check whether a player currently holds a job.
+- `$api->getProgress(Player|string $player, string $jobId): JobProgress` — return a cloned copy of the player's progress for a job.
+- `$api->getJobName(Job $job, Player $player): string` — return the localized job name for a player.
+- `$api->joinJob(Player $player, Job $job): void` — join a job (fires `JobJoinEvent` and checks `max-jobs`).
+- `$api->quitJob(Player $player, Job $job): void` — quit a job (fires `JobQuitEvent` and applies `reset-on-quit`).
+
 ## Events
 
 AdvancedJobs dispatches custom PocketMine-MP events under the `LousWiteMC\AdvancedJobs\event` namespace so other plugins can react to job lifecycle changes, modify rewards, or restrict joining and quitting jobs.
