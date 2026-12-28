@@ -5,6 +5,7 @@ messages:
   too_many_jobs: "Не можна мати більше ніж %max% робіт одночасно."
   reward: "%job%: +%money%$"
   level_up: "%job%: ви досягли рівня %level%!"
+  level_up_money: "%job%: ви отримали %money%$ за досягнення рівня %level%!"
   limit_reached: "%job%: ліміт вичерпано. Ця робота не платитиме %minutes% хв."
   usage: "Використання: /job [list|info|join|quit] [робота]"
   usage_no_forms: "Використання: /job <list|info|join|quit> [робота]"

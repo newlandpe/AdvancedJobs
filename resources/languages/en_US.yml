@@ -5,6 +5,7 @@ messages:
   too_many_jobs: "You cannot have more than %max% jobs at once."
   reward: "%job%: +%money%$"
   level_up: "%job%: you reached level %level%!"
+  level_up_money: "%job%: you received %money%$ for reaching level %level%!"
   limit_reached: "%job%: limit reached. This job will not pay for %minutes% min."
   usage: "Usage: /job [list|info|join|quit] [job]"
   usage_no_forms: "Usage: /job <list|info|join|quit> [job]"
