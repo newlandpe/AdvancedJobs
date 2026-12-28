@@ -38,6 +38,10 @@ final class Payroll{
 
 	public function __construct(private EconomyProvider $provider){}
 
+	public function setProvider(EconomyProvider $provider) : void{
+		$this->provider = $provider;
+	}
+
 	/** @param \Closure(bool $success, float $paid) : void $done */
 	public function pay(Player $player, float $amount, \Closure $done) : void{
 		$name = strtolower($player->getName());

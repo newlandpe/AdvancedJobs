@@ -59,6 +59,12 @@ class Main extends PluginBase{
 	private ProgressStore $store;
 	private PluginTranslator $translator;
 	private Config $settings;
+	private Payroll $payroll;
+	private JobService $service;
+	private EventListener $eventListener;
+	private JobForms $forms;
+	private JobCommand $command;
+	private ?ScoreHudListener $scoreHud = null;
 
 	public static function getInstance() : ?self{
 		return self::$instance;
@@ -80,7 +86,7 @@ class Main extends PluginBase{
 			defaultLocale: (string) $this->settings->get("language", "en_US")
 		);
 
-		$payroll = new Payroll(EconomyFactory::create(
+		$this->payroll = new Payroll(EconomyFactory::create(
 			$this->getServer()->getPluginManager(),
 			(string) $this->settings->get("economy", "auto"),
 			(string) $this->settings->get("economyproviderapi-backend", "xp")
@@ -103,32 +109,77 @@ class Main extends PluginBase{
 		}, EventPriority::MONITOR, $this);
 
 		$this->jobs = new JobRegistry($this->translator);
-		$service = new JobService($this->jobs, $this->store, $payroll, $this->translator, $this->settings);
-		$listener = new EventListener($this, $service);
+		$this->service = new JobService($this->jobs, $this->store, $this->payroll, $this->translator, $this->settings);
+		$this->eventListener = new EventListener($this, $this->service);
 		$this->jobs->load(
 			(new Config($this->getDataFolder() . "jobs.yml", Config::YAML))->getAll(),
-			$listener->register(...),
+			$this->eventListener->register(...),
 			$this->getLogger()
 		);
 
-		$this->api = new AdvancedJobsAPI($this->jobs, $service, $this->store);
+		$this->api = new AdvancedJobsAPI($this->jobs, $this->service, $this->store);
 		self::$instance = $this;
 
 		$scoreHud = $pluginManager->getPlugin("ScoreHud");
 		if($scoreHud !== null && $scoreHud->isEnabled() && $scoreHud instanceof ScoreHud){
-			$pluginManager->registerEvents(new ScoreHudListener($this, $this->jobs, $this->store, $this->translator), $this);
+			$this->scoreHud = new ScoreHudListener($this, $this->jobs, $this->store, $this->translator);
+			$pluginManager->registerEvents($this->scoreHud, $this);
 		}
 
-		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")), (int) $this->settings->get("max-jobs", 0), (bool) $this->settings->get("direct-active-job-form", true));
+		$this->forms = new JobForms($this->jobs, $this->service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")), (int) $this->settings->get("max-jobs", 0), (bool) $this->settings->get("direct-active-job-form", true));
 		$interfaceMode = strtolower((string) $this->settings->get("interface-mode", JobCommand::MODE_BOTH));
-		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator, $migrator, $interfaceMode));
+		$this->command = new JobCommand($this, $this->forms, $this->jobs, $this->service, $this->store, $this->translator, $migrator, $interfaceMode);
+		$this->getServer()->getCommandMap()->register($this->getName(), $this->command);
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
+	}
+
+	/** @return array{jobs: int, locales: int} */
+	public function reload() : array{
+		$newConfig = new Config($this->getDataFolder() . "config.yml", Config::YAML);
+		$interfaceMode = strtolower((string) $newConfig->get("interface-mode", JobCommand::MODE_BOTH));
+		if(!in_array($interfaceMode, JobCommand::MODES, true)){
+			throw new \RuntimeException("Unknown interface-mode '$interfaceMode', use " . implode(", ", JobCommand::MODES));
+		}
+		$economy = EconomyFactory::create(
+			$this->getServer()->getPluginManager(),
+			(string) $newConfig->get("economy", "auto"),
+			(string) $newConfig->get("economyproviderapi-backend", "xp")
+		);
+		$translator = PluginTranslator::fromDirectory(
+			$this,
+			$this->getDataFolder() . "languages",
+			defaultLocale: (string) $newConfig->get("language", "en_US")
+		);
+		$jobsConfig = (new Config($this->getDataFolder() . "jobs.yml", Config::YAML))->getAll();
+
+		$this->settings->reload();
+		$this->translator = $translator;
+		$this->payroll->setProvider($economy);
+		$this->jobs->setTranslator($translator);
+		$this->jobs->load($jobsConfig, $this->eventListener->register(...), $this->getLogger());
+		$this->service->setTranslator($translator);
+		$this->forms->reload(
+			$translator,
+			(bool) $this->settings->get("confirm-quit", true),
+			MenuIcons::fromConfig($this->settings->get("button-icons")),
+			(int) $this->settings->get("max-jobs", 0),
+			(bool) $this->settings->get("direct-active-job-form", true)
+		);
+		$this->command->setTranslator($translator);
+		$this->command->setMode($interfaceMode);
+		$this->scoreHud?->reload($translator);
+
+		return [
+			"jobs" => count($this->jobs->getAll()),
+			"locales" => count($translator->getLocales())
+		];
 	}
 
 	protected function onDisable() : void{
 		self::$instance = null;
 		$this->api = null;
+		$this->scoreHud = null;
 		if(isset($this->store)){
 			$this->store->close();
 		}

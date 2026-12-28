@@ -50,6 +50,10 @@ final class JobService{
 		private Config $settings
 	){}
 
+	public function setTranslator(PluginTranslator $translator) : void{
+		$this->translator = $translator;
+	}
+
 	/**
 	 * Pays every active job of the player that has a matching action.
 	 *

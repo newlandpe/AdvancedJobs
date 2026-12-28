@@ -58,6 +58,13 @@ final class ScoreHudListener implements Listener{
 		private PluginTranslator $translator
 	){}
 
+	public function reload(PluginTranslator $translator) : void{
+		$this->translator = $translator;
+		foreach($this->plugin->getServer()->getOnlinePlayers() as $player){
+			$this->scheduleUpdate($player);
+		}
+	}
+
 	/** @priority MONITOR */
 	public function onJobJoin(JobJoinEvent $event) : void{
 		$this->scheduleUpdate($event->getPlayer());

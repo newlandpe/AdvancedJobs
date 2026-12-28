@@ -64,13 +64,28 @@ final class JobCommand extends Command implements PluginOwned{
 		if(!in_array($this->mode, self::MODES, true)){
 			throw new \RuntimeException("Unknown interface-mode '{$this->mode}', use " . implode(", ", self::MODES));
 		}
-		$usage = match($this->mode){
+		parent::__construct("job", "Browse, join and quit jobs", self::usageFor($this->mode), ["jobs"]);
+		$this->setPermission("advancedjobs.command.job");
+	}
+
+	public function setTranslator(PluginTranslator $translator) : void{
+		$this->translator = $translator;
+	}
+
+	public function setMode(string $mode) : void{
+		if(!in_array($mode, self::MODES, true)){
+			throw new \RuntimeException("Unknown interface-mode '$mode', use " . implode(", ", self::MODES));
+		}
+		$this->mode = $mode;
+		$this->setUsage(self::usageFor($mode));
+	}
+
+	private static function usageFor(string $mode) : string{
+		return match($mode){
 			self::MODE_FORMS => "/job",
 			self::MODE_COMMANDS => "/job <list|info|join|quit> [job]",
 			default => "/job [list|info|join|quit] [job]"
 		};
-		parent::__construct("job", "Browse, join and quit jobs", $usage, ["jobs"]);
-		$this->setPermission("advancedjobs.command.job");
 	}
 
 	public function execute(CommandSender $sender, string $commandLabel, array $args) : bool{

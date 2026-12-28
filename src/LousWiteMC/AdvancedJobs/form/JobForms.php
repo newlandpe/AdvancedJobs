@@ -49,6 +49,14 @@ final class JobForms{
 		private bool $directActiveJobForm = true
 	){}
 
+	public function reload(PluginTranslator $translator, bool $confirmQuit, MenuIcons $icons, int $maxJobs, bool $directActiveJobForm) : void{
+		$this->translator = $translator;
+		$this->confirmQuit = $confirmQuit;
+		$this->icons = $icons;
+		$this->maxJobs = $maxJobs;
+		$this->directActiveJobForm = $directActiveJobForm;
+	}
+
 	public function sendJobList(Player $player) : void{
 		if($this->directActiveJobForm && $this->maxJobs === 1){
 			$active = $this->findActiveJobs($player);

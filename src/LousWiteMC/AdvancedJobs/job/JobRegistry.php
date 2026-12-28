@@ -39,11 +39,16 @@ final class JobRegistry{
 
 	public function __construct(private PluginTranslator $translator){}
 
+	public function setTranslator(PluginTranslator $translator) : void{
+		$this->translator = $translator;
+	}
+
 	/**
 	 * @param mixed[] $config
 	 * @param \Closure(string) : void $registerTrigger throws InvalidArgumentException for an unknown trigger
 	 */
 	public function load(array $config, \Closure $registerTrigger, \Logger $logger) : void{
+		$this->jobs = [];
 		foreach($config as $id => $data){
 			try{
 				if(!is_array($data)){
