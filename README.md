@@ -74,6 +74,15 @@ The comments in [`jobs.yml`](resources/jobs.yml) describe every option.
 
 Blocks that players place and break again count each time, so keep a `limit` on jobs that pay for breaking or placing.
 
+## Events
+
+Other plugins can listen to events in `LousWiteMC\AdvancedJobs\event`:
+
+- `JobJoinEvent` *(cancellable)* — called before a player joins a job.
+- `JobQuitEvent` *(cancellable)* — called before a player quits a job.
+- `JobRewardEvent` *(cancellable)* — called before a reward is applied; money and experience can be modified.
+- `JobLevelUpEvent` — called after a player levels up in a job.
+
 ## Migration
 
 - [From 0.8.0](docs/migration/from-0.8.0.md)
