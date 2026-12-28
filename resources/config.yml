@@ -21,6 +21,12 @@ allow-creative: false
 # Whether players are asked to confirm before quitting a job
 confirm-quit: true
 
+# What is reset when a player quits a job (enabling limit lets players bypass cooldowns by rejoining)
+reset-on-quit:
+  level: false
+  experience: false
+  limit: false
+
 # Icons of the menu buttons: a resource pack path or an image URL ("" = no icon; active overrides the job icon when set)
 button-icons:
   join: "textures/ui/confirm"
