@@ -37,7 +37,7 @@ use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
-use LousWiteMC\AdvancedJobs\progress\FileProgressStore;
+use LousWiteMC\AdvancedJobs\progress\ProgressStoreFactory;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerLoginEvent;
@@ -71,13 +71,7 @@ class Main extends PluginBase{
 			(string) $this->settings->get("economyproviderapi-backend", "xp")
 		));
 
-		$playerFile = $this->getDataFolder() . "players.yml";
-		$oldPlayerFile = $this->getDataFolder() . "PlayerData.yml";
-		if(!file_exists($playerFile) && file_exists($oldPlayerFile)){
-			rename($oldPlayerFile, $playerFile);
-		}
-
-		$this->store = new FileProgressStore(new Config($playerFile, Config::YAML));
+		$this->store = ProgressStoreFactory::create($this->getDataFolder(), $this->settings->get("storage", []));
 
 		$pluginManager = $this->getServer()->getPluginManager();
 		$pluginManager->registerEvent(PlayerLoginEvent::class, function(PlayerLoginEvent $e) : void{
