@@ -31,7 +31,17 @@ Set `economy` in `config.yml`:
 | `economyproviderapi` | [EconomyProviderAPIPlugin](https://github.com/AxolotlBucketLabs/EconomyProviderAPI), backend set by `economyproviderapi-backend` |
 | `auto` (default) | the first enabled one, in the order above |
 
-To support another plugin, implement `EconomyProvider` and add it to `EconomyFactory`.
+Other plugins can add their own economy without forking AdvancedJobs: implement `EconomyProvider` and register a factory that returns `null` while the economy is unavailable.
+
+```php
+use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
+
+// In onLoad() or onEnable(); add AdvancedJobs to "load-before" in your plugin.yml
+// so this runs before AdvancedJobs picks its economy.
+EconomyFactory::register("myeconomy", fn() => $this->isEnabled() ? new MyEconomyProvider() : null);
+```
+
+Then set `economy: myeconomy` in `config.yml`. With `economy: auto`, registered economies are tried after the built-in ones. Use `EconomyFactory::unregister()` to remove one.
 
 ## Commands & Permissions
 
