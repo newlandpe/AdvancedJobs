@@ -37,7 +37,11 @@ use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
+use LousWiteMC\AdvancedJobs\progress\YamlProgressStore;
 use Newlandpe\Language\PluginTranslator;
+use pocketmine\event\EventPriority;
+use pocketmine\event\player\PlayerLoginEvent;
+use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\plugin\PluginBase;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\Config;
@@ -73,7 +77,15 @@ class Main extends PluginBase{
 			rename($oldPlayerFile, $playerFile);
 		}
 
-		$this->store = new ProgressStore(new Config($playerFile, Config::YAML));
+		$this->store = new YamlProgressStore(new Config($playerFile, Config::YAML));
+
+		$pluginManager = $this->getServer()->getPluginManager();
+		$pluginManager->registerEvent(PlayerLoginEvent::class, function(PlayerLoginEvent $e) : void{
+			$this->store->load($e->getPlayer()->getName());
+		}, EventPriority::MONITOR, $this);
+		$pluginManager->registerEvent(PlayerQuitEvent::class, function(PlayerQuitEvent $e) : void{
+			$this->store->unload($e->getPlayer()->getName());
+		}, EventPriority::MONITOR, $this);
 
 		$this->jobs = new JobRegistry($this->translator);
 		$service = new JobService($this->jobs, $this->store, $payroll, $this->translator, $this->settings);
@@ -92,7 +104,7 @@ class Main extends PluginBase{
 
 	protected function onDisable() : void{
 		if(isset($this->store)){
-			$this->store->save();
+			$this->store->close();
 		}
 	}
 }

@@ -77,14 +77,14 @@ final class JobService{
 		$wasBlocked = $progress->cooldownLeft($now) > 0;
 		$money = $progress->earn($job, $action->money, $now);
 		$leveledUp = $progress->addExperience($job, $action->experience);
-		$this->store->markDirty();
+		$this->store->markDirty($player->getName(), $job->id);
 
 		$name = $this->jobs->getText($job, "name", $player);
 		if($money > 0){
 			$this->payroll->pay($player, $money, function(bool $success, float $paid) use ($player, $job, $progress, $money, $name) : void{
 				if(!$success){
 					$progress->refund($job, $money);
-					$this->store->markDirty();
+					$this->store->markDirty($player->getName(), $job->id);
 				}elseif($paid > 0 && $player->isConnected()){
 					$player->sendPopup($this->translator->translateFor($player, "messages.reward", ["job" => $name, "money" => $paid]));
 				}
@@ -118,7 +118,7 @@ final class JobService{
 			return;
 		}
 		$progress->active = true;
-		$this->store->markDirty();
+		$this->store->markDirty($player->getName(), $job->id);
 		$this->notify($player, $job, "messages.joined");
 	}
 
@@ -137,7 +137,7 @@ final class JobService{
 				(bool) ($reset["limit"] ?? false)
 			);
 		}
-		$this->store->markDirty();
+		$this->store->markDirty($player->getName(), $job->id);
 		$this->notify($player, $job, "messages.quit");
 	}
 
