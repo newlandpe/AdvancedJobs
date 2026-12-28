@@ -34,5 +34,9 @@ button-icons:
   back: "textures/ui/arrow_left"
   active: ""
 
+# How player progress is stored: yaml, json
+storage:
+  type: yaml
+
 # Fallback language used when the player's client language is not available
 language: en_US
