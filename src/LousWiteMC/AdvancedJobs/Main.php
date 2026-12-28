@@ -52,10 +52,21 @@ use pocketmine\utils\Config;
 
 class Main extends PluginBase{
 
+	private static ?self $instance = null;
+
+	private ?AdvancedJobsAPI $api = null;
 	private JobRegistry $jobs;
 	private ProgressStore $store;
 	private PluginTranslator $translator;
 	private Config $settings;
+
+	public static function getInstance() : ?self{
+		return self::$instance;
+	}
+
+	public function getApi() : ?AdvancedJobsAPI{
+		return $this->api;
+	}
 
 	protected function onEnable() : void{
 		foreach(["jobs.yml", "config.yml", "languages/en_US.yml", "languages/uk_UA.yml"] as $file){
@@ -100,6 +111,9 @@ class Main extends PluginBase{
 			$this->getLogger()
 		);
 
+		$this->api = new AdvancedJobsAPI($this->jobs, $service, $this->store);
+		self::$instance = $this;
+
 		$scoreHud = $pluginManager->getPlugin("ScoreHud");
 		if($scoreHud !== null && $scoreHud->isEnabled() && $scoreHud instanceof ScoreHud){
 			$pluginManager->registerEvents(new ScoreHudListener($this, $this->jobs, $this->store, $this->translator), $this);
@@ -113,6 +127,8 @@ class Main extends PluginBase{
 	}
 
 	protected function onDisable() : void{
+		self::$instance = null;
+		$this->api = null;
 		if(isset($this->store)){
 			$this->store->close();
 		}
