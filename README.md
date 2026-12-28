@@ -44,7 +44,7 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 
 `<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
-Set `interface-mode` in `config.yml` to `both` (default), `forms` (only `/job` opens the form), or `commands` (only text subcommands; `/job` shows usage). `/job migrate` works in all modes.
+Set `interface-mode` in `config.yml` to `both` (default), `forms` (always opens the form, ignoring player subcommands), or `commands` (only text subcommands; `/job` shows usage). `/job migrate` works in all modes.
 
 ## Languages
 
