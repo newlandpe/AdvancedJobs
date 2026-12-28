@@ -42,10 +42,11 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 | `/job join <job>` | `advancedjobs.command.job` | `true` | Join a job. |
 | `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job immediately; `confirm-quit` applies only to the form. |
 | `/job migrate <yaml\|json\|sqlite\|mysql>` | `advancedjobs.command.migrate` | `op` | Migrate player progress to another storage backend and update `config.yml`. |
+| `/job reload` | `advancedjobs.command.reload` | `op` | Reload `config.yml`, `jobs.yml`, and language files without restarting. |
 
 `<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
-Set `interface-mode` in `config.yml` to `both` (default), `forms` (always opens the form, ignoring player subcommands), or `commands` (only text subcommands; `/job` shows usage). `/job migrate` works in all modes.
+Set `interface-mode` in `config.yml` to `both` (default), `forms` (always opens the form, ignoring player subcommands), or `commands` (only text subcommands; `/job` shows usage). `/job migrate` and `/job reload` work in all modes.
 
 ## Languages
 
