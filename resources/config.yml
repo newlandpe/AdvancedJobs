@@ -15,6 +15,9 @@ economyproviderapi-backend: xp
 # How many jobs a player may have at once (0 = no limit)
 max-jobs: 0
 
+# When max-jobs is 1, open the active job form directly without a Back button
+direct-active-job-form: true
+
 # Whether actions in creative mode are rewarded
 allow-creative: false
 
