@@ -19,8 +19,7 @@
 # cooldown              pause in minutes; only money is paused, XP is still earned
 # actions               list of rules; the first matching one is used
 #   trigger: block-break, block-place, interact, item-use, consume, craft or kill,
-#            or a name another plugin registers with ExternalTriggers::register()
-#            (for example fish, smelt, breed or enchant)
+#            or a trigger added by another plugin (see the README)
 #   targets: names such as stone, oak_log, diamond_sword, zombie, player
 #            "*" matches anything, wildcards work: "*_ore"
 #   exclude: names that never count
