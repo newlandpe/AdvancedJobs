@@ -45,11 +45,12 @@ final class JobForms{
 		private PluginTranslator $translator,
 		private bool $confirmQuit,
 		private MenuIcons $icons,
-		private int $maxJobs = 0
+		private int $maxJobs = 0,
+		private bool $directActiveJobForm = true
 	){}
 
 	public function sendJobList(Player $player) : void{
-		if($this->maxJobs === 1){
+		if($this->directActiveJobForm && $this->maxJobs === 1){
 			$active = $this->findActiveJobs($player);
 			if(count($active) === 1){
 				$this->sendJobInfo($player, $active[0], false);
