@@ -7,6 +7,8 @@ messages:
   level_up: "%job%: you reached level %level%!"
   limit_reached: "%job%: limit reached. This job will not pay for %minutes% min."
   usage: "Usage: /job [list|info|join|quit] [job]"
+  usage_forms: "Usage: /job"
+  usage_commands: "Usage: /job <list|info|join|quit> [job]"
   job_not_found: "Job \"%job%\" not found. See /job list."
   already_joined: "You already have the job %job%."
   not_joined: "You do not have the job %job%."
