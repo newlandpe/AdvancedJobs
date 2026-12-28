@@ -1,6 +1,6 @@
 ﻿name: AdvancedJobs
 main: LousWiteMC\AdvancedJobs\Main
-version: 0.11.0
+version: 0.12.0
 api: 5.0.0
 authors: [LousWiteMC, ChernegaSergiy]
 description: "Adds jobs that reward players with money for completing tasks."
