@@ -30,7 +30,7 @@ namespace LousWiteMC\AdvancedJobs\progress;
 
 use LousWiteMC\AdvancedJobs\job\Job;
 
-/** A player's state in one job. Kept after quitting, so limits cannot be reset by rejoining. */
+/** A player's state in one job. */
 final class JobProgress{
 
 	public function __construct(
@@ -74,6 +74,20 @@ final class JobProgress{
 	public function refund(Job $job, float $money) : void{
 		$this->earned = max(0.0, $this->earned - $money);
 		if($this->earned < $job->limit){
+			$this->blockedUntil = 0;
+		}
+	}
+
+	/** Resets the selected fields when a player quits the job. */
+	public function reset(bool $level, bool $experience, bool $limit) : void{
+		if($level){
+			$this->level = 0;
+		}
+		if($experience){
+			$this->experience = 0;
+		}
+		if($limit){
+			$this->earned = 0.0;
 			$this->blockedUntil = 0;
 		}
 	}

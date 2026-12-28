@@ -129,6 +129,14 @@ final class JobService{
 			return;
 		}
 		$progress->active = false;
+		$reset = $this->settings->get("reset-on-quit", []);
+		if(is_array($reset)){
+			$progress->reset(
+				(bool) ($reset["level"] ?? false),
+				(bool) ($reset["experience"] ?? false),
+				(bool) ($reset["limit"] ?? false)
+			);
+		}
 		$this->store->markDirty();
 		$this->notify($player, $job, "messages.quit");
 	}
