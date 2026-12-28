@@ -14,3 +14,6 @@ permissions:
   advancedjobs.command.migrate:
     description: Allows migrating player job progress between storage backends
     default: op
+  advancedjobs.command.reload:
+    description: Allows reloading AdvancedJobs configuration, jobs, and languages
+    default: op
