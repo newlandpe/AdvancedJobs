@@ -11,3 +11,6 @@ permissions:
   advancedjobs.command.job:
     description: Allows a player to open the Jobs Manager form
     default: true
+  advancedjobs.command.migrate:
+    description: Allows migrating player job progress between storage backends
+    default: op
