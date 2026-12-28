@@ -54,6 +54,11 @@ final class EventListener{
 		if(isset($this->registered[$trigger])){
 			return;
 		}
+		if(ExternalTriggers::has($trigger)){
+			//fired by another plugin through AdvancedJobsAPI::trigger(), no core event to listen to
+			$this->registered[$trigger] = true;
+			return;
+		}
 		[$event, $handler] = match($trigger){
 			"block-break" => [BlockBreakEvent::class, function(BlockBreakEvent $e) : void{
 				$this->block($e->getPlayer(), "block-break", $e->getBlock());
