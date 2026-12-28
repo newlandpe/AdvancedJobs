@@ -16,6 +16,12 @@ messages:
   info: "%job%\nDescription: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
   info_limit: "Limit: %earned%/%limit%\nAfter reaching it, this job will not pay for %minutes% min."
   info_blocked: "Paused: %minutes% min. left"
+  migrate_no_permission: "You do not have permission to migrate storage."
+  migrate_usage: "Usage: /job migrate <%types%>"
+  migrate_same: "Storage is already using %type%."
+  migrate_unknown: "Unknown storage type \"%type%\". Supported: %types%."
+  migrate_done: "Migrated %players% players (%entries% job entries) from %from% to %to%."
+  migrate_failed: "Migration failed: %error%"
 
 menus:
   list_title: "Server jobs"

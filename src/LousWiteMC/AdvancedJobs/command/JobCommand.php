@@ -33,7 +33,9 @@ use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\Main;
+use LousWiteMC\AdvancedJobs\progress\ProgressMigrator;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
+use LousWiteMC\AdvancedJobs\progress\ProgressStoreFactory;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
@@ -48,13 +50,18 @@ final class JobCommand extends Command implements PluginOwned{
 		private JobRegistry $jobs,
 		private JobService $service,
 		private ProgressStore $store,
-		private PluginTranslator $translator
+		private PluginTranslator $translator,
+		private ProgressMigrator $migrator
 	){
 		parent::__construct("job", "Browse, join and quit jobs", "/job [list|info|join|quit] [job]", ["jobs"]);
 		$this->setPermission("advancedjobs.command.job");
 	}
 
 	public function execute(CommandSender $sender, string $commandLabel, array $args) : bool{
+		if(isset($args[0]) && strtolower($args[0]) === "migrate"){
+			$this->handleMigrate($sender, array_slice($args, 1));
+			return true;
+		}
 		if(!$sender instanceof Player){
 			$sender->sendMessage($this->translator->translateFor($sender, "messages.command_only_for_players"));
 			return true;
@@ -87,6 +94,42 @@ final class JobCommand extends Command implements PluginOwned{
 			"quit" => $this->service->quit($sender, $job)
 		};
 		return true;
+	}
+
+	/** @param list<string> $args */
+	private function handleMigrate(CommandSender $sender, array $args) : void{
+		if(!$sender->hasPermission("advancedjobs.command.migrate")){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_no_permission"));
+			return;
+		}
+		if(count($args) !== 1){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_usage", ["types" => implode("|", ProgressStoreFactory::TYPES)]));
+			return;
+		}
+		$target = $args[0];
+		if(!ProgressStoreFactory::isSupported($target)){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_unknown", [
+				"type" => $target,
+				"types" => implode(", ", ProgressStoreFactory::TYPES)
+			]));
+			return;
+		}
+		$normalized = ProgressStoreFactory::normalizeType($target);
+		if($normalized === $this->migrator->getCurrentType()){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_same", ["type" => $normalized]));
+			return;
+		}
+		try{
+			$result = $this->migrator->migrate($normalized);
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_done", [
+				"players" => $result["players"],
+				"entries" => $result["entries"],
+				"from" => $result["from"],
+				"to" => $result["to"]
+			]));
+		}catch(\Throwable $e){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.migrate_failed", ["error" => $e->getMessage()]));
+		}
 	}
 
 	private function sendJobNames(Player $player) : void{

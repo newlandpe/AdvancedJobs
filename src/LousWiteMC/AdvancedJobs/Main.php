@@ -36,8 +36,10 @@ use LousWiteMC\AdvancedJobs\form\MenuIcons;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
+use LousWiteMC\AdvancedJobs\progress\ProgressMigrator;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use LousWiteMC\AdvancedJobs\progress\ProgressStoreFactory;
+use LousWiteMC\AdvancedJobs\progress\SwappableProgressStore;
 use Newlandpe\Language\PluginTranslator;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerLoginEvent;
@@ -71,7 +73,13 @@ class Main extends PluginBase{
 			(string) $this->settings->get("economyproviderapi-backend", "xp")
 		));
 
-		$this->store = ProgressStoreFactory::create($this->getDataFolder(), $this->settings->get("storage", []));
+		$storageConfig = $this->settings->get("storage", []);
+		$store = new SwappableProgressStore(
+			ProgressStoreFactory::create($this->getDataFolder(), $storageConfig),
+			ProgressStoreFactory::normalizeType($storageConfig)
+		);
+		$this->store = $store;
+		$migrator = new ProgressMigrator($this->getDataFolder(), $store, $this->settings);
 
 		$pluginManager = $this->getServer()->getPluginManager();
 		$pluginManager->registerEvent(PlayerLoginEvent::class, function(PlayerLoginEvent $e) : void{
@@ -91,7 +99,7 @@ class Main extends PluginBase{
 		);
 
 		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")));
-		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator));
+		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator, $migrator));
 
 		$this->getScheduler()->scheduleRepeatingTask(new ClosureTask(fn() => $this->store->save()), 20 * 60);
 	}
