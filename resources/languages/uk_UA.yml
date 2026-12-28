@@ -12,7 +12,7 @@ messages:
   not_joined: "Ви не працюєте на роботі %job%."
   list_title: "Роботи сервера:"
   list_entry: "%job% (%id%)"
-  list_entry_active: "§a%job% (%id%)"
+  list_entry_active: "§a%job% (%id%)§r"
   info: "%job%\nОпис: %info%\nРівень: %level%/%max_level% (множник %multiplier%%)\nДосвід: %experience%"
   info_limit: "Ліміт: %earned%/%limit%\nПісля досягнення ліміту робота не платитиме %minutes% хв."
   info_blocked: "Пауза: залишилося %minutes% хв."

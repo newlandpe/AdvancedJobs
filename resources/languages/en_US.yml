@@ -12,7 +12,7 @@ messages:
   not_joined: "You do not have the job %job%."
   list_title: "Server jobs:"
   list_entry: "%job% (%id%)"
-  list_entry_active: "§a%job% (%id%)"
+  list_entry_active: "§a%job% (%id%)§r"
   info: "%job%\nDescription: %info%\nLevel: %level%/%max_level% (multiplier %multiplier%%)\nExperience: %experience%"
   info_limit: "Limit: %earned%/%limit%\nAfter reaching it, this job will not pay for %minutes% min."
   info_blocked: "Paused: %minutes% min. left"
