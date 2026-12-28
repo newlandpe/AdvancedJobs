@@ -82,16 +82,16 @@ final class JobCommand extends Command implements PluginOwned{
 			$sender->sendMessage($this->translator->translateFor($sender, "messages.command_only_for_players"));
 			return true;
 		}
+		if($this->mode === self::MODE_FORMS){
+			$this->forms->sendJobList($sender);
+			return true;
+		}
 		if($args === []){
 			if($this->mode === self::MODE_COMMANDS){
 				$this->sendUsage($sender);
 			}else{
 				$this->forms->sendJobList($sender);
 			}
-			return true;
-		}
-		if($this->mode === self::MODE_FORMS){
-			$this->sendUsage($sender);
 			return true;
 		}
 
@@ -121,11 +121,7 @@ final class JobCommand extends Command implements PluginOwned{
 	}
 
 	private function sendUsage(CommandSender $sender) : void{
-		$key = match($this->mode){
-			self::MODE_FORMS => "messages.usage_forms",
-			self::MODE_COMMANDS => "messages.usage_commands",
-			default => "messages.usage"
-		};
+		$key = $this->mode === self::MODE_COMMANDS ? "messages.usage_commands" : "messages.usage";
 		$sender->sendMessage($this->translator->translateFor($sender, $key));
 	}
 
