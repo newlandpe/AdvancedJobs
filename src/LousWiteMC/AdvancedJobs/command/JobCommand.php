@@ -93,6 +93,10 @@ final class JobCommand extends Command implements PluginOwned{
 			$this->handleMigrate($sender, array_slice($args, 1));
 			return true;
 		}
+		if(isset($args[0]) && strtolower($args[0]) === "reload"){
+			$this->handleReload($sender);
+			return true;
+		}
 		if(!$sender instanceof Player){
 			$sender->sendMessage($this->translator->translateFor($sender, "messages.command_only_for_players"));
 			return true;
@@ -138,6 +142,22 @@ final class JobCommand extends Command implements PluginOwned{
 	private function sendUsage(CommandSender $sender) : void{
 		$key = $this->mode === self::MODE_COMMANDS ? "messages.usage_no_forms" : "messages.usage";
 		$sender->sendMessage($this->translator->translateFor($sender, $key));
+	}
+
+	private function handleReload(CommandSender $sender) : void{
+		if(!$sender->hasPermission("advancedjobs.command.reload")){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.reload_no_permission"));
+			return;
+		}
+		try{
+			$result = $this->plugin->reload();
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.reload_done", [
+				"jobs" => $result["jobs"],
+				"locales" => $result["locales"]
+			]));
+		}catch(\Throwable $e){
+			$sender->sendMessage($this->translator->translateFor($sender, "messages.reload_failed", ["error" => $e->getMessage()]));
+		}
 	}
 
 	/** @param list<string> $args */
