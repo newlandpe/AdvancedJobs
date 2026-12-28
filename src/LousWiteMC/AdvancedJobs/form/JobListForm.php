@@ -41,6 +41,7 @@ final class JobListForm extends SimpleForm{
 	public function __construct(Player $player, JobRegistry $jobs, ProgressStore $store, PluginTranslator $translator, \Closure $onSelect){
 		parent::__construct($onSelect);
 		$this->setTitle($translator->translateFor($player, "menus.list_title"));
+		$this->setContent($translator->translateFor($player, "menus.list_content"));
 		foreach($jobs->getAll() as $job){
 			$name = $jobs->getText($job, "name", $player);
 			if($store->get($player->getName(), $job->id)->active){
