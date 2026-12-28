@@ -18,6 +18,9 @@ max-jobs: 0
 # Whether actions in creative mode are rewarded
 allow-creative: false
 
+# How players interact with /job: both, forms, commands (does not affect /job migrate)
+interface-mode: both
+
 # Whether players are asked to confirm before quitting a job
 confirm-quit: true
 
