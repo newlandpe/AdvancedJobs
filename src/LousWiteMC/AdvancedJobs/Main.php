@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs;
 
+use Ifera\ScoreHud\ScoreHud;
 use LousWiteMC\AdvancedJobs\command\JobCommand;
 use LousWiteMC\AdvancedJobs\economy\EconomyFactory;
 use LousWiteMC\AdvancedJobs\economy\Payroll;
@@ -36,6 +37,7 @@ use LousWiteMC\AdvancedJobs\form\MenuIcons;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
 use LousWiteMC\AdvancedJobs\listener\EventListener;
+use LousWiteMC\AdvancedJobs\listener\ScoreHudListener;
 use LousWiteMC\AdvancedJobs\progress\ProgressMigrator;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use LousWiteMC\AdvancedJobs\progress\ProgressStoreFactory;
@@ -97,6 +99,11 @@ class Main extends PluginBase{
 			$listener->register(...),
 			$this->getLogger()
 		);
+
+		$scoreHud = $pluginManager->getPlugin("ScoreHud");
+		if($scoreHud !== null && $scoreHud->isEnabled() && $scoreHud instanceof ScoreHud){
+			$pluginManager->registerEvents(new ScoreHudListener($this, $this->jobs, $this->store, $this->translator), $this);
+		}
 
 		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")), (int) $this->settings->get("max-jobs", 0), (bool) $this->settings->get("direct-active-job-form", true));
 		$interfaceMode = strtolower((string) $this->settings->get("interface-mode", JobCommand::MODE_BOTH));
