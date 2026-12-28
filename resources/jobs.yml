@@ -8,6 +8,13 @@
 # multiplier            money bonus in percent
 #   Both accept a number, a list (one value per level: [0, 5, 15]) or a formula
 #   that may use "level": "500 + level * 250", "min(level * 5, 20)", "100 * 1.5 ^ level"
+# level-up-money        optional money bonus awarded on level up (default 0)
+#   Accepts a number, a per-level list or a formula using "level".
+#   Ignores "limit" and "cooldown".
+# level-up-commands     optional console commands run on level up
+#   A list of commands runs on every level up, or use a map of level numbers
+#   (and "*" or "all" for every level) to a command string or list of commands.
+#   Placeholders: %player%, %job%, %id%, %level% (quote "%player%" if names have spaces).
 # limit                 money the job can pay before it pauses (0 = no limit)
 # cooldown              pause in minutes; only money is paused, XP is still earned
 # actions               list of rules; the first matching one is used
