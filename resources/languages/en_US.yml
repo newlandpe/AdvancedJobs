@@ -28,7 +28,7 @@ messages:
   reload_done: "Reloaded configuration, %jobs% jobs, and %locales% languages."
   reload_failed: "Reload failed: %error%"
 
-menus:
+forms:
   list_title: "Server jobs"
   list_content: "Choose a job to view its details, join, or quit."
   list_active: "%job%\n§2Active"

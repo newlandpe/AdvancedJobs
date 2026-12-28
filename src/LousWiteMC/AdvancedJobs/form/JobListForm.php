@@ -40,13 +40,13 @@ final class JobListForm extends SimpleForm{
 	/** @param \Closure(Player, ?string) : void $onSelect receives the job ID, or null if the window was closed */
 	public function __construct(Player $player, JobRegistry $jobs, ProgressStore $store, PluginTranslator $translator, MenuIcons $icons, \Closure $onSelect){
 		parent::__construct($onSelect);
-		$this->setTitle($translator->translateFor($player, "menus.list_title"));
-		$this->setContent($translator->translateFor($player, "menus.list_content"));
+		$this->setTitle($translator->translateFor($player, "forms.list_title"));
+		$this->setContent($translator->translateFor($player, "forms.list_content"));
 		foreach($jobs->getAll() as $job){
 			$name = $jobs->getText($job, "name", $player);
 			$active = $store->get($player->getName(), $job->id)->active;
 			if($active){
-				$name = $translator->translateFor($player, "menus.list_active", ["job" => $name]);
+				$name = $translator->translateFor($player, "forms.list_active", ["job" => $name]);
 			}
 			$icon = $active && !$icons->active->isEmpty() ? $icons->active : ButtonIcon::fromString($job->icon);
 			$icon->addButton($this, $name, $job->id);

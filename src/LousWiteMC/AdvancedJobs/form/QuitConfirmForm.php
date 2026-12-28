@@ -40,10 +40,10 @@ final class QuitConfirmForm extends ModalForm{
 	/** @param \Closure(Player, bool) : void $onAnswer is not called if the window was closed */
 	public function __construct(Player $player, Job $job, JobRegistry $jobs, PluginTranslator $translator, \Closure $onAnswer){
 		parent::__construct($onAnswer);
-		$this->setTitle($translator->translateFor($player, "menus.quit_title"));
-		$this->setContent($translator->translateFor($player, "menus.quit_content", ["job" => $jobs->getText($job, "name", $player)]));
-		$this->setButton1($translator->translateFor($player, "menus.quit_button"));
-		$this->setButton2($translator->translateFor($player, "menus.back_button"));
+		$this->setTitle($translator->translateFor($player, "forms.quit_title"));
+		$this->setContent($translator->translateFor($player, "forms.quit_content", ["job" => $jobs->getText($job, "name", $player)]));
+		$this->setButton1($translator->translateFor($player, "forms.quit_button"));
+		$this->setButton2($translator->translateFor($player, "forms.back_button"));
 	}
 
 	/** @param mixed $data */

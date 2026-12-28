@@ -28,7 +28,7 @@ messages:
   reload_done: "Перезавантажено конфігурацію, %jobs% робіт і %locales% мов."
   reload_failed: "Помилка перезавантаження: %error%"
 
-menus:
+forms:
   list_title: "Роботи сервера"
   list_content: "Оберіть роботу, щоб переглянути деталі, влаштуватися або звільнитися."
   list_active: "%job%\n§2Активна"
