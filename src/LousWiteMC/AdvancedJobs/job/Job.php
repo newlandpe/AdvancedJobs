@@ -104,6 +104,27 @@ final class Job{
 		return max(-100.0, self::evaluate($this->multiplier, $level));
 	}
 
+	/**
+	 * Minimum and maximum per-action payout at the given level (with multiplier applied).
+	 * Returns null when no action pays money.
+	 *
+	 * @return array{float, float}|null
+	 */
+	public function payoutRange(int $level) : ?array{
+		$factor = 1 + $this->multiplier($level) / 100;
+		$min = null;
+		$max = null;
+		foreach($this->actions as $action){
+			if($action->money <= 0.0){
+				continue;
+			}
+			$money = max(0.0, round($action->money * $factor, 2));
+			$min = $min === null ? $money : min($min, $money);
+			$max = $max === null ? $money : max($max, $money);
+		}
+		return $min !== null && $max !== null ? [$min, $max] : null;
+	}
+
 	/** One-time money bonus awarded when reaching the given level. */
 	public function levelUpMoney(int $level) : float{
 		return max(0.0, self::evaluate($this->levelUpMoney, $level));
