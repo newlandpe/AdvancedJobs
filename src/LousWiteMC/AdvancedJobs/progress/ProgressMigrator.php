@@ -28,13 +28,14 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\progress;
 
+use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Config;
 
 /** Exports progress from the active backend into another backend and swaps it live. */
 final class ProgressMigrator{
 
 	public function __construct(
-		private string $dataFolder,
+		private PluginBase $plugin,
 		private SwappableProgressStore $store,
 		private Config $settings
 	){}
@@ -53,9 +54,20 @@ final class ProgressMigrator{
 
 		$this->store->save();
 		$data = $this->store->exportAll();
-		$targetStore = ProgressStoreFactory::create($this->dataFolder, ["type" => $to]);
-		$targetStore->importAll($data);
+		$targetConfig = $this->settings->get("storage", []);
+		$targetConfig = is_array($targetConfig) ? $targetConfig : [];
+		$targetConfig["type"] = $to;
+		$targetStore = ProgressStoreFactory::create($this->plugin, $targetConfig);
+		try{
+			$targetStore->importAll($data);
+		}catch(\Throwable $e){
+			$targetStore->close();
+			throw $e;
+		}
 		$this->store->swap($targetStore, $to);
+		foreach($this->plugin->getServer()->getOnlinePlayers() as $player){
+			$this->store->load($player->getName());
+		}
 		$this->updateConfigType($to);
 
 		$players = count($data);
@@ -72,7 +84,7 @@ final class ProgressMigrator{
 	}
 
 	private function updateConfigType(string $target) : void{
-		$path = $this->dataFolder . "config.yml";
+		$path = $this->plugin->getDataFolder() . "config.yml";
 		$raw = file_get_contents($path);
 		if($raw !== false){
 			$updated = preg_replace('/(^storage:[ \t]*\r?\n(?:[ \t]+[^\r\n]*\r?\n)*?[ \t]+type:[ \t]*)([^\s#]+)/m', '${1}' . $target, $raw, 1, $count);

@@ -28,16 +28,18 @@ declare(strict_types=1);
 
 namespace LousWiteMC\AdvancedJobs\progress;
 
+use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Config;
+use poggit\libasynql\libasynql;
 
 /** Creates the progress store chosen by the "storage" setting. */
 final class ProgressStoreFactory{
 
 	/** @var list<string> */
-	public const TYPES = ["yaml", "json"];
+	public const TYPES = ["yaml", "json", "sqlite", "mysql"];
 
 	public static function isSupported(string $type) : bool{
-		return in_array(strtolower($type), ["yaml", "yml", "json"], true);
+		return in_array(strtolower($type), ["yaml", "yml", "json", "sqlite", "sqlite3", "mysql"], true);
 	}
 
 	public static function normalizeType(mixed $config) : string{
@@ -46,18 +48,44 @@ final class ProgressStoreFactory{
 		return match($type){
 			"yaml", "yml" => "yaml",
 			"json" => "json",
-			default => throw new \RuntimeException("Unknown storage type '$type', use yaml or json")
+			"sqlite", "sqlite3" => "sqlite",
+			"mysql" => "mysql",
+			default => throw new \RuntimeException("Unknown storage type '$type', use yaml, json, sqlite, or mysql")
 		};
 	}
 
 	/** @param mixed $config the "storage" section of config.yml */
-	public static function create(string $dataFolder, mixed $config) : ProgressStore{
+	public static function create(PluginBase $plugin, mixed $config) : ProgressStore{
 		$type = self::normalizeType($config);
 		return match($type){
-			"yaml" => self::createFileStore($dataFolder, "players.yml", Config::YAML, true),
-			"json" => self::createFileStore($dataFolder, "players.json", Config::JSON, false),
-			default => throw new \RuntimeException("Unknown storage type '$type', use yaml or json")
+			"yaml" => self::createFileStore($plugin->getDataFolder(), "players.yml", Config::YAML, true),
+			"json" => self::createFileStore($plugin->getDataFolder(), "players.json", Config::JSON, false),
+			"sqlite", "mysql" => self::createSqlStore($plugin, $type, $config),
+			default => throw new \RuntimeException("Unknown storage type '$type', use yaml, json, sqlite, or mysql")
 		};
+	}
+
+	private static function createSqlStore(PluginBase $plugin, string $type, mixed $config) : SqlProgressStore{
+		$section = is_array($config) ? $config : [];
+		$sqlite = is_array($section["sqlite"] ?? null) ? $section["sqlite"] : [];
+		$mysql = is_array($section["mysql"] ?? null) ? $section["mysql"] : [];
+		$dbConfig = [
+			"type" => $type,
+			"sqlite" => array_merge(["file" => "players.sqlite"], $sqlite),
+			"mysql" => array_merge([
+				"host" => "127.0.0.1",
+				"username" => "root",
+				"password" => "",
+				"schema" => "advancedjobs",
+				"port" => 3306
+			], $mysql),
+			"worker-limit" => max(1, (int) ($section["worker-limit"] ?? 1))
+		];
+		$connector = libasynql::create($plugin, $dbConfig, [
+			"sqlite" => "database/sqlite.sql",
+			"mysql" => "database/mysql.sql"
+		]);
+		return new SqlProgressStore($connector, $plugin->getLogger());
 	}
 
 	private static function createFileStore(string $dataFolder, string $filename, int $format, bool $migrateLegacy) : FileProgressStore{

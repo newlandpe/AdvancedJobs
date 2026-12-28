@@ -75,11 +75,11 @@ class Main extends PluginBase{
 
 		$storageConfig = $this->settings->get("storage", []);
 		$store = new SwappableProgressStore(
-			ProgressStoreFactory::create($this->getDataFolder(), $storageConfig),
+			ProgressStoreFactory::create($this, $storageConfig),
 			ProgressStoreFactory::normalizeType($storageConfig)
 		);
 		$this->store = $store;
-		$migrator = new ProgressMigrator($this->getDataFolder(), $store, $this->settings);
+		$migrator = new ProgressMigrator($this, $store, $this->settings);
 
 		$pluginManager = $this->getServer()->getPluginManager();
 		$pluginManager->registerEvent(PlayerLoginEvent::class, function(PlayerLoginEvent $e) : void{
