@@ -7,7 +7,7 @@ messages:
   level_up: "%job%: ви досягли рівня %level%!"
   limit_reached: "%job%: ліміт вичерпано. Ця робота не платитиме %minutes% хв."
   usage: "Використання: /job [list|info|join|quit] [робота]"
-  usage_commands: "Використання: /job <list|info|join|quit> [робота]"
+  usage_no_forms: "Використання: /job <list|info|join|quit> [робота]"
   job_not_found: "Роботу \"%job%\" не знайдено. Перегляньте /job list."
   already_joined: "Ви вже працюєте на роботі %job%."
   not_joined: "Ви не працюєте на роботі %job%."

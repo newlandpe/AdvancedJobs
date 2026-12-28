@@ -121,7 +121,7 @@ final class JobCommand extends Command implements PluginOwned{
 	}
 
 	private function sendUsage(CommandSender $sender) : void{
-		$key = $this->mode === self::MODE_COMMANDS ? "messages.usage_commands" : "messages.usage";
+		$key = $this->mode === self::MODE_COMMANDS ? "messages.usage_no_forms" : "messages.usage";
 		$sender->sendMessage($this->translator->translateFor($sender, $key));
 	}
 
