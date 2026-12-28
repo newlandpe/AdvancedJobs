@@ -18,7 +18,9 @@
 # limit                 money the job can pay before it pauses (0 = no limit)
 # cooldown              pause in minutes; only money is paused, XP is still earned
 # actions               list of rules; the first matching one is used
-#   trigger: block-break, block-place, interact, item-use, consume, craft or kill
+#   trigger: block-break, block-place, interact, item-use, consume, craft or kill,
+#            or a name another plugin registers with ExternalTriggers::register()
+#            (for example fish, smelt, breed or enchant)
 #   targets: names such as stone, oak_log, diamond_sword, zombie, player
 #            "*" matches anything, wildcards work: "*_ore"
 #   exclude: names that never count
