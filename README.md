@@ -9,6 +9,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 - **Configurable Jobs:** Define jobs in `jobs.yml` with triggers for breaking, placing, interacting, using, consuming, crafting, and killing.
 - **Flexible Targets:** Select blocks, items, and mobs by name or wildcard, exclude some of them, and count only fully grown crops.
 - **Levels and Multipliers:** Set the maximum level, the experience per level, and the money bonus as numbers, lists, or formulas.
+- **Level-Up Rewards:** Grant one-time `level-up-money` bonuses (ignoring earning limits and cooldowns) and run `level-up-commands` from the console on every level or specific levels.
 - **Earning Limits:** Pause a job's payments for a cooldown after it reaches its limit.
 - **Multiple Jobs:** Let players hold several jobs at once, with an optional maximum and configurable progress reset on quit.
 - **Economy Support:** Pay salaries through EconomyAPI, BedrockEconomy, SimpleEconomy, or EconomyProviderAPI.
@@ -63,6 +64,12 @@ lumberjack:
   max-level: 10
   experience-per-level: "500 + level * 250"
   multiplier: "min(level * 5, 30)"
+  level-up-money: "level * 250"
+  level-up-commands:
+    "*":
+      - "give \"%player%\" diamond 1"
+    5:
+      - "say %player% reached level %level% as %job%!"
   limit: 5000
   cooldown: 30
   actions:
