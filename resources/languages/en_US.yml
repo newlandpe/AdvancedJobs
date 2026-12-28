@@ -23,6 +23,9 @@ messages:
   migrate_unknown: "Unknown storage type \"%type%\". Supported: %types%."
   migrate_done: "Migrated %players% players (%entries% job entries) from %from% to %to%."
   migrate_failed: "Migration failed: %error%"
+  reload_no_permission: "You do not have permission to reload AdvancedJobs."
+  reload_done: "Reloaded configuration, %jobs% jobs, and %locales% languages."
+  reload_failed: "Reload failed: %error%"
 
 menus:
   list_title: "Server jobs"

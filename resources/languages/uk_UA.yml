@@ -23,6 +23,9 @@ messages:
   migrate_unknown: "Невідомий тип сховища \"%type%\". Підтримуються: %types%."
   migrate_done: "Мігровано %players% гравців (%entries% записів робіт) з %from% у %to%."
   migrate_failed: "Помилка міграції: %error%"
+  reload_no_permission: "У вас немає дозволу на перезавантаження AdvancedJobs."
+  reload_done: "Перезавантажено конфігурацію, %jobs% робіт і %locales% мов."
+  reload_failed: "Помилка перезавантаження: %error%"
 
 menus:
   list_title: "Роботи сервера"
