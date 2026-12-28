@@ -98,7 +98,7 @@ class Main extends PluginBase{
 			$this->getLogger()
 		);
 
-		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")));
+		$forms = new JobForms($this->jobs, $service, $this->store, $this->translator, (bool) $this->settings->get("confirm-quit", true), MenuIcons::fromConfig($this->settings->get("button-icons")), (int) $this->settings->get("max-jobs", 0));
 		$interfaceMode = strtolower((string) $this->settings->get("interface-mode", JobCommand::MODE_BOTH));
 		$this->getServer()->getCommandMap()->register($this->getName(), new JobCommand($this, $forms, $this->jobs, $service, $this->store, $this->translator, $migrator, $interfaceMode));
 

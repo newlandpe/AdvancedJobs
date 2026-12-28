@@ -44,10 +44,18 @@ final class JobForms{
 		private ProgressStore $store,
 		private PluginTranslator $translator,
 		private bool $confirmQuit,
-		private MenuIcons $icons
+		private MenuIcons $icons,
+		private int $maxJobs = 0
 	){}
 
 	public function sendJobList(Player $player) : void{
+		if($this->maxJobs === 1){
+			$active = $this->findActiveJobs($player);
+			if(count($active) === 1){
+				$this->sendJobInfo($player, $active[0], false);
+				return;
+			}
+		}
 		$player->sendForm(new JobListForm($player, $this->jobs, $this->store, $this->translator, $this->icons, function(Player $player, ?string $id = null) : void{
 			$job = $id === null ? null : $this->jobs->get($id);
 			if($job !== null){
@@ -56,25 +64,36 @@ final class JobForms{
 		}));
 	}
 
-	private function sendJobInfo(Player $player, Job $job) : void{
+	/** @return list<Job> */
+	private function findActiveJobs(Player $player) : array{
+		$active = [];
+		foreach($this->jobs->getAll() as $job){
+			if($this->store->get($player->getName(), $job->id)->active){
+				$active[] = $job;
+			}
+		}
+		return $active;
+	}
+
+	private function sendJobInfo(Player $player, Job $job, bool $showBack = true) : void{
 		$progress = $this->store->get($player->getName(), $job->id);
-		$player->sendForm(new JobInfoForm($player, $job, $progress, $this->jobs, $this->translator, $this->icons, function(Player $player, ?string $button = null) use ($job) : void{
+		$player->sendForm(new JobInfoForm($player, $job, $progress, $this->jobs, $this->translator, $this->icons, function(Player $player, ?string $button = null) use ($job, $showBack) : void{
 			if($button === JobInfoForm::TOGGLE){
 				if($this->confirmQuit && $this->store->get($player->getName(), $job->id)->active){
-					$this->sendQuitConfirmation($player, $job);
+					$this->sendQuitConfirmation($player, $job, $showBack);
 				}else{
 					$this->service->toggle($player, $job);
 				}
 			}elseif($button === JobInfoForm::BACK){
 				$this->sendJobList($player);
 			}
-		}));
+		}, $showBack));
 	}
 
-	private function sendQuitConfirmation(Player $player, Job $job) : void{
-		$player->sendForm(new QuitConfirmForm($player, $job, $this->jobs, $this->translator, function(Player $player, bool $confirmed) use ($job) : void{
+	private function sendQuitConfirmation(Player $player, Job $job, bool $showBack = true) : void{
+		$player->sendForm(new QuitConfirmForm($player, $job, $this->jobs, $this->translator, function(Player $player, bool $confirmed) use ($job, $showBack) : void{
 			if(!$confirmed){
-				$this->sendJobInfo($player, $job);
+				$this->sendJobInfo($player, $job, $showBack);
 			}elseif($this->store->get($player->getName(), $job->id)->active){
 				$this->service->toggle($player, $job);
 			}
