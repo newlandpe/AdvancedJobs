@@ -112,17 +112,14 @@ final class Job{
 	 */
 	public function payoutRange(int $level) : ?array{
 		$factor = 1 + $this->multiplier($level) / 100;
-		$min = null;
-		$max = null;
+		$payouts = [];
 		foreach($this->actions as $action){
 			if($action->money <= 0.0){
 				continue;
 			}
-			$money = max(0.0, round($action->money * $factor, 2));
-			$min = $min === null ? $money : min($min, $money);
-			$max = $max === null ? $money : max($max, $money);
+			$payouts[] = max(0.0, round($action->money * $factor, 2));
 		}
-		return $min !== null && $max !== null ? [$min, $max] : null;
+		return $payouts === [] ? null : [min($payouts), max($payouts)];
 	}
 
 	/** One-time money bonus awarded when reaching the given level. */

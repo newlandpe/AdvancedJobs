@@ -215,6 +215,23 @@ final class JobCommand extends Command implements PluginOwned{
 			"multiplier" => round($job->multiplier($progress->level), 2),
 			"experience" => $progress->level >= $job->maxLevel ? "-" : $progress->experience . "/" . $job->experienceFor($progress->level)
 		])];
+		$payout = $job->payoutRange($progress->level);
+		if($payout !== null){
+			[$min, $max] = $payout;
+			$lines[] = $min === $max
+				? $this->translator->translateFor($player, "messages.info_payout", ["money" => $min])
+				: $this->translator->translateFor($player, "messages.info_payout_range", ["min" => $min, "max" => $max]);
+		}
+		if($progress->level < $job->maxLevel){
+			$nextLevel = $progress->level + 1;
+			$levelUpMoney = round($job->levelUpMoney($nextLevel), 2);
+			if($levelUpMoney > 0.0){
+				$lines[] = $this->translator->translateFor($player, "messages.info_level_up_money", [
+					"level" => $nextLevel,
+					"money" => $levelUpMoney
+				]);
+			}
+		}
 		if($job->limit > 0){
 			$lines[] = $this->translator->translateFor($player, "messages.info_limit", [
 				"earned" => round($progress->earned, 2),
