@@ -34,7 +34,11 @@ use LousWiteMC\AdvancedJobs\job\formula\Node;
 /** A job as described in jobs.yml. */
 final class Job{
 
-	/** @param list<JobAction> $actions */
+	/**
+	 * @param list<JobAction> $actions
+	 * @param list<string> $everyLevelCommands
+	 * @param array<int, list<string>> $perLevelCommands
+	 */
 	private function __construct(
 		public readonly string $id,
 		public readonly ?string $name,
@@ -43,6 +47,9 @@ final class Job{
 		public readonly int $maxLevel,
 		private Node $experience,
 		private Node $multiplier,
+		private Node $levelUpMoney,
+		private array $everyLevelCommands,
+		private array $perLevelCommands,
 		public readonly float $limit,
 		public readonly int $cooldown,
 		public readonly array $actions
@@ -60,6 +67,7 @@ final class Job{
 			}
 			$actions[] = JobAction::fromArray($action);
 		}
+		[$everyLevelCommands, $perLevelCommands] = self::parseLevelUpCommands($data["level-up-commands"] ?? null);
 		$job = new self(
 			$id,
 			isset($data["name"]) ? (string) $data["name"] : null,
@@ -68,6 +76,9 @@ final class Job{
 			max(0, (int) ($data["max-level"] ?? 5)),
 			Formula::parse($data["experience-per-level"] ?? 500),
 			Formula::parse($data["multiplier"] ?? 0),
+			Formula::parse($data["level-up-money"] ?? 0),
+			$everyLevelCommands,
+			$perLevelCommands,
 			max(0.0, (float) ($data["limit"] ?? 0)),
 			max(0, (int) ($data["cooldown"] ?? 30)) * 60,
 			$actions
@@ -76,6 +87,9 @@ final class Job{
 		for($level = 0; $level <= $job->maxLevel; $level++){
 			$job->experienceFor($level);
 			$job->multiplier($level);
+			if($level > 0){
+				$job->levelUpMoney($level);
+			}
 		}
 		return $job;
 	}
@@ -88,6 +102,82 @@ final class Job{
 	/** Money bonus at the given level, in percent. */
 	public function multiplier(int $level) : float{
 		return max(-100.0, self::evaluate($this->multiplier, $level));
+	}
+
+	/** One-time money bonus awarded when reaching the given level. */
+	public function levelUpMoney(int $level) : float{
+		return max(0.0, self::evaluate($this->levelUpMoney, $level));
+	}
+
+	/**
+	 * Console commands executed when reaching the given level.
+	 *
+	 * @return list<string>
+	 */
+	public function levelUpCommands(int $level) : array{
+		return array_merge($this->everyLevelCommands, $this->perLevelCommands[$level] ?? []);
+	}
+
+	/** @return array{list<string>, array<int, list<string>>} */
+	private static function parseLevelUpCommands(mixed $raw) : array{
+		if($raw === null || $raw === []){
+			return [[], []];
+		}
+		if(is_string($raw)){
+			$command = self::normalizeCommand($raw);
+			return [$command !== "" ? [$command] : [], []];
+		}
+		if(!is_array($raw)){
+			throw new \InvalidArgumentException("'level-up-commands' must be a list of commands or a level map");
+		}
+		if(array_is_list($raw)){
+			return [self::parseCommandList($raw), []];
+		}
+		$every = [];
+		$perLevel = [];
+		foreach($raw as $key => $value){
+			if(is_string($value)){
+				$normalized = self::normalizeCommand($value);
+				$commands = $normalized !== "" ? [$normalized] : [];
+			}elseif(is_array($value)){
+				$commands = self::parseCommandList($value);
+			}else{
+				throw new \InvalidArgumentException("Commands for level '$key' must be a string or list of strings");
+			}
+			if($key === "*" || $key === "all"){
+				array_push($every, ...$commands);
+			}elseif(is_int($key) && $key >= 1){
+				$perLevel[$key] = array_merge($perLevel[$key] ?? [], $commands);
+			}elseif(is_string($key) && ctype_digit($key) && (int) $key >= 1){
+				$lvl = (int) $key;
+				$perLevel[$lvl] = array_merge($perLevel[$lvl] ?? [], $commands);
+			}else{
+				throw new \InvalidArgumentException("Invalid level key '$key' in 'level-up-commands' (expected a positive integer or '*')");
+			}
+		}
+		return [$every, $perLevel];
+	}
+
+	/**
+	 * @param mixed[] $list
+	 * @return list<string>
+	 */
+	private static function parseCommandList(array $list) : array{
+		$commands = [];
+		foreach($list as $entry){
+			if(!is_string($entry)){
+				throw new \InvalidArgumentException("Each level-up command must be a string");
+			}
+			$command = self::normalizeCommand($entry);
+			if($command !== ""){
+				$commands[] = $command;
+			}
+		}
+		return $commands;
+	}
+
+	private static function normalizeCommand(string $command) : string{
+		return ltrim(trim($command), "/");
 	}
 
 	private static function evaluate(Node $formula, int $level) : float{
