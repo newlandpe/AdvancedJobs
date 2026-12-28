@@ -7,7 +7,7 @@ disabled-worlds: []
 # - bedwars
 
 # Economy plugin that pays salaries: auto, economyapi, bedrockeconomy, simpleeconomy, economyproviderapi
-# (or an economy added by another plugin, see the README)
+# (or an economy added by another plugin, see that plugin's documentation)
 economy: auto
 
 # Only for "economy: economyproviderapi": xp, economyapi, bedrockeconomy, simpleeconomy
