@@ -13,7 +13,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 - **Multiple Jobs:** Let players hold several jobs at once, with an optional maximum and configurable progress reset on quit.
 - **Economy Support:** Pay salaries through EconomyAPI, BedrockEconomy, SimpleEconomy, or EconomyProviderAPI.
 - **World Restrictions:** Disable progress in selected worlds and, by default, in creative mode.
-- **Storage Formats:** Store player progress in YAML (`players.yml`) or JSON (`players.json`) via `storage.type` in `config.yml`, with live migration between formats.
+- **Storage Formats:** Store player progress in YAML (`players.yml`), JSON (`players.json`), SQLite, or MySQL (via `libasynql`) using `storage.type` in `config.yml`, with migration between formats.
 - **In-Game Forms:** Browse, join, and quit jobs with `/job`.
 - **Localization:** Includes English and Ukrainian translations that follow the player's client language.
 
@@ -40,7 +40,7 @@ To support another plugin, implement `EconomyProvider` and add it to `EconomyFac
 | `/job info <job>` | `advancedjobs.command.job` | `true` | Show the details of a job in chat. |
 | `/job join <job>` | `advancedjobs.command.job` | `true` | Join a job. |
 | `/job quit <job>` | `advancedjobs.command.job` | `true` | Quit a job immediately; `confirm-quit` applies only to the form. |
-| `/job migrate <yaml\|json>` | `advancedjobs.command.migrate` | `op` | Migrate player progress to another storage format and update `config.yml`. Works from the console. |
+| `/job migrate <yaml\|json\|sqlite\|mysql>` | `advancedjobs.command.migrate` | `op` | Migrate player progress to another storage backend and update `config.yml`. Works from the console. |
 
 `<job>` is the job ID or the name shown in your language, in any case. Alias: `/jobs`.
 
