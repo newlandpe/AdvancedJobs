@@ -36,4 +36,10 @@ VALUES (:player, :job, :active, :level, :experience, :earned, :blocked_until);
 -- #  { clear
 DELETE FROM job_progress;
 -- #  }
+-- #  { delete
+-- #    :player string
+-- #    :job string
+DELETE FROM job_progress
+WHERE player = :player AND job = :job;
+-- #  }
 -- #}

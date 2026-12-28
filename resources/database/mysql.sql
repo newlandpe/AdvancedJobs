@@ -42,4 +42,10 @@ ON DUPLICATE KEY UPDATE
 -- #  { clear
 DELETE FROM job_progress;
 -- #  }
+-- #  { delete
+-- #    :player string
+-- #    :job string
+DELETE FROM job_progress
+WHERE player = :player AND job = :job;
+-- #  }
 -- #}
