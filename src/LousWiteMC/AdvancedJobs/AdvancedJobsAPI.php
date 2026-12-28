@@ -31,6 +31,7 @@ namespace LousWiteMC\AdvancedJobs;
 use LousWiteMC\AdvancedJobs\job\Job;
 use LousWiteMC\AdvancedJobs\job\JobRegistry;
 use LousWiteMC\AdvancedJobs\job\JobService;
+use LousWiteMC\AdvancedJobs\listener\ExternalTriggers;
 use LousWiteMC\AdvancedJobs\progress\JobProgress;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use pocketmine\player\Player;
@@ -86,5 +87,18 @@ final class AdvancedJobsAPI{
 
 	public function quitJob(Player $player, Job $job) : void{
 		$this->service->quit($player, $job);
+	}
+
+	/**
+	 * Fires a trigger declared with ExternalTriggers::register() so the player's matching job actions pay.
+	 *
+	 * @param list<string> $targets names involved (item, block or entity), matched against the action's targets
+	 */
+	public function trigger(Player $player, string $trigger, array $targets = []) : void{
+		$trigger = strtolower($trigger);
+		if(!ExternalTriggers::has($trigger)){
+			throw new \InvalidArgumentException("Trigger '$trigger' is not registered with ExternalTriggers::register()");
+		}
+		$this->service->handleTrigger($player, $trigger, array_map(strtolower(...), $targets));
 	}
 }
