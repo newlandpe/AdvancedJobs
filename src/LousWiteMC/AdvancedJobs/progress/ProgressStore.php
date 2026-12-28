@@ -46,6 +46,12 @@ interface ProgressStore{
 	/** Marks a player's entry for the given job as modified and needing persistence. */
 	public function markDirty(string $player, string $job) : void;
 
+	/** @return array<string, array<string, JobProgress>> */
+	public function exportAll() : array;
+
+	/** @param array<string, array<string, JobProgress>> $data */
+	public function importAll(array $data) : void;
+
 	/** Persists pending changes. */
 	public function save() : void;
 

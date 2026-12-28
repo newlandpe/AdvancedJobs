@@ -33,12 +33,28 @@ use pocketmine\utils\Config;
 /** Creates the progress store chosen by the "storage" setting. */
 final class ProgressStoreFactory{
 
-	/** @param mixed $config the "storage" section of config.yml */
-	public static function create(string $dataFolder, mixed $config) : ProgressStore{
+	/** @var list<string> */
+	public const TYPES = ["yaml", "json"];
+
+	public static function isSupported(string $type) : bool{
+		return in_array(strtolower($type), ["yaml", "yml", "json"], true);
+	}
+
+	public static function normalizeType(mixed $config) : string{
 		$raw = is_array($config) ? ($config["type"] ?? "yaml") : ($config ?? "yaml");
 		$type = strtolower((string) $raw);
 		return match($type){
-			"yaml", "yml" => self::createFileStore($dataFolder, "players.yml", Config::YAML, true),
+			"yaml", "yml" => "yaml",
+			"json" => "json",
+			default => throw new \RuntimeException("Unknown storage type '$type', use yaml or json")
+		};
+	}
+
+	/** @param mixed $config the "storage" section of config.yml */
+	public static function create(string $dataFolder, mixed $config) : ProgressStore{
+		$type = self::normalizeType($config);
+		return match($type){
+			"yaml" => self::createFileStore($dataFolder, "players.yml", Config::YAML, true),
 			"json" => self::createFileStore($dataFolder, "players.json", Config::JSON, false),
 			default => throw new \RuntimeException("Unknown storage type '$type', use yaml or json")
 		};

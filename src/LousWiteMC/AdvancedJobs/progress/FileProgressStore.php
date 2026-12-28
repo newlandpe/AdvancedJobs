@@ -85,6 +85,27 @@ final class FileProgressStore implements ProgressStore{
 		$this->dirty = true;
 	}
 
+	public function exportAll() : array{
+		$copy = [];
+		foreach($this->players as $name => $jobs){
+			foreach($jobs as $id => $p){
+				$copy[$name][$id] = clone $p;
+			}
+		}
+		return $copy;
+	}
+
+	public function importAll(array $data) : void{
+		$this->players = [];
+		foreach($data as $name => $jobs){
+			foreach($jobs as $id => $p){
+				$this->players[strtolower((string) $name)][(string) $id] = clone $p;
+			}
+		}
+		$this->dirty = true;
+		$this->save();
+	}
+
 	public function save() : void{
 		if(!$this->dirty){
 			return;
