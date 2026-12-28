@@ -21,11 +21,12 @@ allow-creative: false
 # Whether players are asked to confirm before quitting a job
 confirm-quit: true
 
-# Icons of the menu buttons: a resource pack path or an image URL ("" = no icon)
+# Icons of the menu buttons: a resource pack path or an image URL ("" = no icon; active overrides the job icon when set)
 button-icons:
   join: "textures/ui/confirm"
   quit: "textures/ui/cancel"
   back: "textures/ui/arrow_left"
+  active: ""
 
 # Fallback language used when the player's client language is not available
 language: en_US
