@@ -16,6 +16,7 @@ This plugin lets players on PocketMine-MP servers take jobs and earn money throu
 - **Storage Formats:** Store player progress in YAML (`players.yml`), JSON (`players.json`), SQLite, or MySQL (via `libasynql`) using `storage.type` in `config.yml`, with migration between formats.
 - **In-Game Forms:** Browse, join, and quit jobs with `/job`.
 - **Localization:** Includes English and Ukrainian translations that follow the player's client language.
+- **ScoreHud Integration:** Show active jobs, levels, experience, and bonus percentages on scoreboards.
 
 ## Economy
 
@@ -211,6 +212,34 @@ $pluginManager->registerEvents(new MyJobJoinListener(), $this);
 $pluginManager->registerEvents(new MyJobQuitListener(), $this);
 $pluginManager->registerEvents(new MyJobRewardListener(), $this);
 $pluginManager->registerEvents(new MyJobLevelUpListener(), $this);
+```
+
+## Supported ScoreHud Tags
+
+AdvancedJobs provides tags for integration with [ScoreHud](https://github.com/Ifera/ScoreHud), displaying a player's active jobs and progress on scoreboards. When a player has no active job, `{advancedjobs.job}` uses `scorehud.none` from the language files (`None` / `Немає` by default). For players with multiple active jobs, the progress tags reflect the first active job.
+
+| Tag | Description |
+| --- | --- |
+| `{advancedjobs.job}` | Localized name(s) of the player's active job(s), or `scorehud.none`. |
+| `{advancedjobs.job_count}` | Number of active jobs the player currently holds. |
+| `{advancedjobs.level}` | Level of the primary active job (`0` if none). |
+| `{advancedjobs.max_level}` | Maximum level of the primary active job (`0` if none). |
+| `{advancedjobs.experience}` | Experience progress (`earned/needed`, `-` at max level, `0` if none). |
+| `{advancedjobs.multiplier}` | Bonus percentage of the primary active job (`0` if none). |
+
+**Example Usage in ScoreHud Configuration:**
+
+```yaml
+# Example ScoreHud configuration snippet
+scoreboard:
+  title: "§l§bMy Server"
+  lines:
+    - "§f"
+    - "§eJob: §a{advancedjobs.job}"
+    - "§eLevel: §a{advancedjobs.level}/{advancedjobs.max_level}"
+    - "§eXP: §b{advancedjobs.experience}"
+    - "§eBonus: §a+{advancedjobs.multiplier}%"
+    - "§f"
 ```
 
 ## Migration
