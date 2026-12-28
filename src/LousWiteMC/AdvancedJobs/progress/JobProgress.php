@@ -54,12 +54,24 @@ final class JobProgress{
 		return max(0, $this->blockedUntil - $now);
 	}
 
-	/** Applies the multiplier and the earning limit; returns the money to pay. */
-	public function earn(Job $job, float $base, int $now) : float{
+	/** Computes the money reward for a base payout without mutating progress. */
+	public function previewMoney(Job $job, float $base, int $now) : float{
 		if($this->cooldownLeft($now) > 0){
-			return 0;
+			return 0.0;
 		}
 		$money = round($base * (1 + $job->multiplier($this->level) / 100), 2);
+		if($job->limit > 0){
+			$money = min($money, max(0.0, $job->limit - $this->earned));
+		}
+		return max(0.0, $money);
+	}
+
+	/** Records an already-computed money reward against the job limit and returns the amount to pay. */
+	public function applyMoney(Job $job, float $amount, int $now) : float{
+		if($amount <= 0.0 || $this->cooldownLeft($now) > 0){
+			return 0.0;
+		}
+		$money = round($amount, 2);
 		if($job->limit > 0){
 			$money = min($money, max(0.0, $job->limit - $this->earned));
 			$this->earned += $money;
@@ -68,6 +80,11 @@ final class JobProgress{
 			}
 		}
 		return $money;
+	}
+
+	/** Applies the multiplier and the earning limit; returns the money to pay. */
+	public function earn(Job $job, float $base, int $now) : float{
+		return $this->applyMoney($job, $this->previewMoney($job, $base, $now), $now);
 	}
 
 	/** Takes back money that the economy refused to pay. */
@@ -103,7 +120,7 @@ final class JobProgress{
 
 	/** Returns true if at least one level was gained. */
 	public function addExperience(Job $job, int $amount) : bool{
-		if($this->level >= $job->maxLevel){
+		if($amount <= 0 || $this->level >= $job->maxLevel){
 			return false;
 		}
 		$before = $this->level;

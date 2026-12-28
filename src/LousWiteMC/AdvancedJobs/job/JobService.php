@@ -29,6 +29,10 @@ declare(strict_types=1);
 namespace LousWiteMC\AdvancedJobs\job;
 
 use LousWiteMC\AdvancedJobs\economy\Payroll;
+use LousWiteMC\AdvancedJobs\event\JobJoinEvent;
+use LousWiteMC\AdvancedJobs\event\JobLevelUpEvent;
+use LousWiteMC\AdvancedJobs\event\JobQuitEvent;
+use LousWiteMC\AdvancedJobs\event\JobRewardEvent;
 use LousWiteMC\AdvancedJobs\progress\JobProgress;
 use LousWiteMC\AdvancedJobs\progress\ProgressStore;
 use Newlandpe\Language\PluginTranslator;
@@ -75,9 +79,19 @@ final class JobService{
 	private function reward(Player $player, Job $job, JobProgress $progress, JobAction $action) : void{
 		$now = time();
 		$wasBlocked = $progress->cooldownLeft($now) > 0;
-		$money = $progress->earn($job, $action->money, $now);
-		$leveledUp = $progress->addExperience($job, $action->experience);
-		$this->store->markDirty($player->getName(), $job->id);
+		$initialMoney = $progress->previewMoney($job, $action->money, $now);
+		$event = new JobRewardEvent($player, $job, $action, $initialMoney, $action->experience);
+		$event->call();
+		if($event->isCancelled()){
+			return;
+		}
+		$money = $progress->applyMoney($job, $event->getMoney(), $now);
+		$experience = $event->getExperience();
+		$oldLevel = $progress->level;
+		$leveledUp = $progress->addExperience($job, $experience);
+		if($money > 0 || $experience > 0){
+			$this->store->markDirty($player->getName(), $job->id);
+		}
 
 		$name = $this->jobs->getText($job, "name", $player);
 		if($money > 0){
@@ -91,6 +105,7 @@ final class JobService{
 			});
 		}
 		if($leveledUp){
+			(new JobLevelUpEvent($player, $job, $oldLevel, $progress->level))->call();
 			$player->sendMessage($this->translator->translateFor($player, "messages.level_up", ["job" => $name, "level" => $progress->level]));
 		}
 		if(!$wasBlocked && $progress->cooldownLeft($now) > 0){
@@ -116,6 +131,11 @@ final class JobService{
 			$player->sendMessage($this->translator->translateFor($player, "messages.too_many_jobs", ["max" => $max]));
 			return;
 		}
+		$event = new JobJoinEvent($player, $job);
+		$event->call();
+		if($event->isCancelled()){
+			return;
+		}
 		$progress = $this->store->getOrCreate($player->getName(), $job->id);
 		$progress->active = true;
 		$this->store->markDirty($player->getName(), $job->id);
@@ -126,6 +146,11 @@ final class JobService{
 		$progress = $this->store->get($player->getName(), $job->id);
 		if(!$progress->active){
 			$this->notify($player, $job, "messages.not_joined");
+			return;
+		}
+		$event = new JobQuitEvent($player, $job);
+		$event->call();
+		if($event->isCancelled()){
 			return;
 		}
 		$progress->active = false;
