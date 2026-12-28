@@ -76,12 +76,142 @@ Blocks that players place and break again count each time, so keep a `limit` on 
 
 ## Events
 
-Other plugins can listen to events in `LousWiteMC\AdvancedJobs\event`:
+AdvancedJobs dispatches custom PocketMine-MP events under the `LousWiteMC\AdvancedJobs\event` namespace so other plugins can react to job lifecycle changes, modify rewards, or restrict joining and quitting jobs.
 
-- `JobJoinEvent` *(cancellable)* — called before a player joins a job.
-- `JobQuitEvent` *(cancellable)* — called before a player quits a job.
-- `JobRewardEvent` *(cancellable)* — called before a reward is applied; money and experience can be modified.
-- `JobLevelUpEvent` — called after a player levels up in a job.
+### JobJoinEvent
+
+Dispatched after `already_joined` and `max-jobs` checks pass, immediately before the player joins the job. This event is **cancellable** — calling `$event->cancel()` prevents the player from joining.
+
+**Methods:**
+- `$event->getPlayer(): Player`
+- `$event->getJob(): LousWiteMC\AdvancedJobs\job\Job`
+
+```php
+use LousWiteMC\AdvancedJobs\event\JobJoinEvent;
+use pocketmine\event\Listener;
+
+class MyJobJoinListener implements Listener {
+
+    /**
+     * @param JobJoinEvent $event
+     * @priority NORMAL
+     */
+    public function onJobJoin(JobJoinEvent $event): void {
+        $player = $event->getPlayer();
+        $job = $event->getJob();
+
+        if ($job->id === "killer" && !$player->hasPermission("myplugin.job.killer")) {
+            $event->cancel();
+            $player->sendMessage("§cYou are not allowed to join the killer job.");
+        }
+    }
+}
+```
+
+### JobQuitEvent
+
+Dispatched immediately before an active player quits a job (and before any `reset-on-quit` resets are applied). This event is **cancellable** — calling `$event->cancel()` prevents the player from quitting.
+
+**Methods:**
+- `$event->getPlayer(): Player`
+- `$event->getJob(): LousWiteMC\AdvancedJobs\job\Job`
+
+```php
+use LousWiteMC\AdvancedJobs\event\JobQuitEvent;
+use pocketmine\event\Listener;
+
+class MyJobQuitListener implements Listener {
+
+    /**
+     * @param JobQuitEvent $event
+     * @priority NORMAL
+     */
+    public function onJobQuit(JobQuitEvent $event): void {
+        $player = $event->getPlayer();
+        $job = $event->getJob();
+        $player->getServer()->getLogger()->info("{$player->getName()} quit job {$job->id}.");
+    }
+}
+```
+
+### JobRewardEvent
+
+Dispatched when a player triggers a matching job action, immediately before money and experience are applied (and before earning limits are updated). This event is **cancellable** — calling `$event->cancel()` skips both the payout and experience gain.
+
+**Methods:**
+- `$event->getPlayer(): Player`
+- `$event->getJob(): LousWiteMC\AdvancedJobs\job\Job`
+- `$event->getAction(): LousWiteMC\AdvancedJobs\job\JobAction`
+- `$event->getMoney(): float`
+- `$event->setMoney(float $money): void` (clamped to `>= 0.0`)
+- `$event->getExperience(): int`
+- `$event->setExperience(int $experience): void` (clamped to `>= 0`)
+
+```php
+use LousWiteMC\AdvancedJobs\event\JobRewardEvent;
+use pocketmine\event\Listener;
+
+class MyJobRewardListener implements Listener {
+
+    /**
+     * @param JobRewardEvent $event
+     * @priority NORMAL
+     */
+    public function onJobReward(JobRewardEvent $event): void {
+        $player = $event->getPlayer();
+
+        if ($player->hasPermission("myplugin.jobs.vip")) {
+            $event->setMoney($event->getMoney() * 1.5);
+            $event->setExperience($event->getExperience() * 2);
+        }
+    }
+}
+```
+
+### JobLevelUpEvent
+
+Dispatched after a player gains one or more levels in a job (right before the level-up chat message is sent). This event is **not cancellable**.
+
+**Methods:**
+- `$event->getPlayer(): Player`
+- `$event->getJob(): LousWiteMC\AdvancedJobs\job\Job`
+- `$event->getOldLevel(): int`
+- `$event->getNewLevel(): int`
+
+```php
+use LousWiteMC\AdvancedJobs\event\JobLevelUpEvent;
+use pocketmine\event\Listener;
+
+class MyJobLevelUpListener implements Listener {
+
+    /**
+     * @param JobLevelUpEvent $event
+     * @priority NORMAL
+     */
+    public function onJobLevelUp(JobLevelUpEvent $event): void {
+        $player = $event->getPlayer();
+        $job = $event->getJob();
+        $oldLevel = $event->getOldLevel();
+        $newLevel = $event->getNewLevel();
+
+        $player->getServer()->broadcastMessage(
+            "§a{$player->getName()} leveled up in {$job->id} ({$oldLevel} -> {$newLevel})!"
+        );
+    }
+}
+```
+
+### Registering Event Listeners
+
+Register your listener classes in your plugin's `onEnable()` method:
+
+```php
+$pluginManager = $this->getServer()->getPluginManager();
+$pluginManager->registerEvents(new MyJobJoinListener(), $this);
+$pluginManager->registerEvents(new MyJobQuitListener(), $this);
+$pluginManager->registerEvents(new MyJobRewardListener(), $this);
+$pluginManager->registerEvents(new MyJobLevelUpListener(), $this);
+```
 
 ## Migration
 
