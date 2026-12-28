@@ -37,8 +37,11 @@ interface ProgressStore{
 	/** Flushes and releases a player's cached progress (e.g. on quit). */
 	public function unload(string $player) : void;
 
-	/** Callers that change the returned object must call markDirty(). */
+	/** Read-only lookup; returns a default JobProgress without storing it if absent. */
 	public function get(string $player, string $job) : JobProgress;
+
+	/** Returns the stored progress, creating it if absent. Callers that change it must call markDirty(). */
+	public function getOrCreate(string $player, string $job) : JobProgress;
 
 	/** @param list<int|string> $jobs IDs of the jobs that still exist */
 	public function countActive(string $player, array $jobs) : int;

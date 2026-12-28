@@ -51,13 +51,18 @@ final class FileProgressStore implements ProgressStore{
 				$this->dirty = true;
 			}
 			foreach($jobs as $id => $d){
-				$this->players[(string) $name][(string) $id] = new JobProgress(
+				$progress = new JobProgress(
 					(bool) ($d["active"] ?? false),
 					(int) ($d["level"] ?? 0),
 					(int) ($d["experience"] ?? 0),
 					(float) ($d["earned"] ?? 0),
 					(int) ($d["blocked-until"] ?? 0)
 				);
+				if($progress->isDefault()){
+					$this->dirty = true;
+					continue;
+				}
+				$this->players[(string) $name][(string) $id] = $progress;
 			}
 		}
 	}
@@ -71,17 +76,32 @@ final class FileProgressStore implements ProgressStore{
 	}
 
 	public function get(string $player, string $job) : JobProgress{
+		return $this->players[strtolower($player)][$job] ?? new JobProgress();
+	}
+
+	public function getOrCreate(string $player, string $job) : JobProgress{
 		return $this->players[strtolower($player)][$job] ??= new JobProgress();
 	}
 
 	public function countActive(string $player, array $jobs) : int{
-		return count(array_filter(
-			$jobs,
-			fn(int|string $id) : bool => $this->get($player, (string) $id)->active
-		));
+		$key = strtolower($player);
+		$count = 0;
+		foreach($jobs as $id){
+			if(isset($this->players[$key][(string) $id]) && $this->players[$key][(string) $id]->active){
+				$count++;
+			}
+		}
+		return $count;
 	}
 
 	public function markDirty(string $player, string $job) : void{
+		$key = strtolower($player);
+		if(isset($this->players[$key][$job]) && $this->players[$key][$job]->isDefault()){
+			unset($this->players[$key][$job]);
+			if($this->players[$key] === []){
+				unset($this->players[$key]);
+			}
+		}
 		$this->dirty = true;
 	}
 
@@ -89,6 +109,9 @@ final class FileProgressStore implements ProgressStore{
 		$copy = [];
 		foreach($this->players as $name => $jobs){
 			foreach($jobs as $id => $p){
+				if($p->isDefault()){
+					continue;
+				}
 				$copy[$name][$id] = clone $p;
 			}
 		}
@@ -99,6 +122,9 @@ final class FileProgressStore implements ProgressStore{
 		$this->players = [];
 		foreach($data as $name => $jobs){
 			foreach($jobs as $id => $p){
+				if($p->isDefault()){
+					continue;
+				}
 				$this->players[strtolower((string) $name)][(string) $id] = clone $p;
 			}
 		}
@@ -113,6 +139,9 @@ final class FileProgressStore implements ProgressStore{
 		$data = [];
 		foreach($this->players as $name => $jobs){
 			foreach($jobs as $id => $p){
+				if($p->isDefault()){
+					continue;
+				}
 				$data[$name][$id] = [
 					"active" => $p->active,
 					"level" => $p->level,

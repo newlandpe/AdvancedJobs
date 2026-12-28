@@ -70,7 +70,11 @@ final class SqlProgressStore implements ProgressStore{
 				if($jobId === "" || isset($this->dirty[$key][$jobId])){
 					continue;
 				}
-				$this->players[$key][$jobId] = self::rowToProgress($row);
+				$progress = self::rowToProgress($row);
+				if($progress->isDefault()){
+					continue;
+				}
+				$this->players[$key][$jobId] = $progress;
 			}
 		}, $this->onError(...));
 	}
@@ -80,23 +84,29 @@ final class SqlProgressStore implements ProgressStore{
 		unset($this->online[$key]);
 		if(isset($this->dirty[$key])){
 			foreach($this->dirty[$key] as $id => $_){
-				if(isset($this->players[$key][$id])){
-					$this->writeRow($key, $id, $this->players[$key][$id]);
-				}
+				$this->flushRow($key, $id);
 			}
 		}
 		unset($this->dirty[$key], $this->players[$key]);
 	}
 
 	public function get(string $player, string $job) : JobProgress{
+		return $this->players[strtolower($player)][$job] ?? new JobProgress();
+	}
+
+	public function getOrCreate(string $player, string $job) : JobProgress{
 		return $this->players[strtolower($player)][$job] ??= new JobProgress();
 	}
 
 	public function countActive(string $player, array $jobs) : int{
-		return count(array_filter(
-			$jobs,
-			fn(int|string $id) : bool => $this->get($player, (string) $id)->active
-		));
+		$key = strtolower($player);
+		$count = 0;
+		foreach($jobs as $id){
+			if(isset($this->players[$key][(string) $id]) && $this->players[$key][(string) $id]->active){
+				$count++;
+			}
+		}
+		return $count;
 	}
 
 	public function markDirty(string $player, string $job) : void{
@@ -116,7 +126,10 @@ final class SqlProgressStore implements ProgressStore{
 				$player = strtolower((string) ($row["player"] ?? ""));
 				$job = (string) ($row["job"] ?? "");
 				if($player !== "" && $job !== ""){
-					$exported[$player][$job] = self::rowToProgress($row);
+					$progress = self::rowToProgress($row);
+					if(!$progress->isDefault()){
+						$exported[$player][$job] = $progress;
+					}
 				}
 			}
 		}, static function(SqlError $e) use (&$error) : void{
@@ -140,6 +153,9 @@ final class SqlProgressStore implements ProgressStore{
 		foreach($data as $name => $jobs){
 			$key = strtolower((string) $name);
 			foreach($jobs as $id => $progress){
+				if($progress->isDefault()){
+					continue;
+				}
 				$jobId = (string) $id;
 				$this->writeRow($key, $jobId, $progress, $onError);
 				if(isset($this->online[$key])){
@@ -156,9 +172,7 @@ final class SqlProgressStore implements ProgressStore{
 	public function save() : void{
 		foreach($this->dirty as $name => $jobs){
 			foreach($jobs as $id => $_){
-				if(isset($this->players[$name][$id])){
-					$this->writeRow($name, $id, $this->players[$name][$id]);
-				}
+				$this->flushRow($name, $id);
 			}
 		}
 		$this->dirty = [];
@@ -168,6 +182,26 @@ final class SqlProgressStore implements ProgressStore{
 		$this->save();
 		$this->database->waitAll();
 		$this->database->close();
+	}
+
+	private function flushRow(string $player, string $job) : void{
+		if(!isset($this->players[$player][$job]) || $this->players[$player][$job]->isDefault()){
+			$this->deleteRow($player, $job);
+			unset($this->players[$player][$job]);
+			if(isset($this->players[$player]) && $this->players[$player] === []){
+				unset($this->players[$player]);
+			}
+			return;
+		}
+		$this->writeRow($player, $job, $this->players[$player][$job]);
+	}
+
+	/** @param ?\Closure(SqlError) : void $onError */
+	private function deleteRow(string $player, string $job, ?\Closure $onError = null) : void{
+		$this->database->executeChange("jobs.delete", [
+			"player" => $player,
+			"job" => $job
+		], null, $onError ?? $this->onError(...));
 	}
 
 	/** @param ?\Closure(SqlError) : void $onError */

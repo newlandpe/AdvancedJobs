@@ -58,6 +58,10 @@ final class SwappableProgressStore implements ProgressStore{
 		return $this->store->get($player, $job);
 	}
 
+	public function getOrCreate(string $player, string $job) : JobProgress{
+		return $this->store->getOrCreate($player, $job);
+	}
+
 	public function countActive(string $player, array $jobs) : int{
 		return $this->store->countActive($player, $jobs);
 	}

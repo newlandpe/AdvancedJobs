@@ -107,8 +107,7 @@ final class JobService{
 	}
 
 	public function join(Player $player, Job $job) : void{
-		$progress = $this->store->get($player->getName(), $job->id);
-		if($progress->active){
+		if($this->store->get($player->getName(), $job->id)->active){
 			$this->notify($player, $job, "messages.already_joined");
 			return;
 		}
@@ -117,6 +116,7 @@ final class JobService{
 			$player->sendMessage($this->translator->translateFor($player, "messages.too_many_jobs", ["max" => $max]));
 			return;
 		}
+		$progress = $this->store->getOrCreate($player->getName(), $job->id);
 		$progress->active = true;
 		$this->store->markDirty($player->getName(), $job->id);
 		$this->notify($player, $job, "messages.joined");

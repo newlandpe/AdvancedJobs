@@ -78,6 +78,15 @@ final class JobProgress{
 		}
 	}
 
+	/** Whether this progress holds only default values and does not need to be stored. */
+	public function isDefault() : bool{
+		return !$this->active
+			&& $this->level === 0
+			&& $this->experience === 0
+			&& $this->earned <= 0.0
+			&& $this->blockedUntil === 0;
+	}
+
 	/** Resets the selected fields when a player quits the job. */
 	public function reset(bool $level, bool $experience, bool $limit) : void{
 		if($level){
