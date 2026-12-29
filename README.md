@@ -1,6 +1,4 @@
-<img src=".github/logo.png" align="right" width="128" alt="AdvancedJobs logo">
-
-# AdvancedJobs
+# <img src=".github/logo.png" align="right" width="128" alt="AdvancedJobs logo">AdvancedJobs
 
 [![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
 
