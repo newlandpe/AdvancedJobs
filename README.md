@@ -1,6 +1,4 @@
-# <img src=".github/logo.png" align="right" width="128" alt="AdvancedJobs logo">AdvancedJobs
-
-[![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
+# <img src=".github/logo.png" align="right" width="128" alt="AdvancedJobs logo">AdvancedJobs [![Build](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml/badge.svg)](https://github.com/newlandpe/AdvancedJobs/actions/workflows/build.yml)
 
 This plugin lets players on PocketMine-MP servers take jobs and earn money through an economy plugin. Jobs are defined entirely in `jobs.yml`: what triggers them, which blocks, items or mobs count, and how levels, multipliers and earning limits work.
 
