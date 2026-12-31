@@ -34,11 +34,12 @@ reset-on-quit:
   experience: false
   limit: false
 
-# Icons of the menu buttons: a resource pack path or an image URL ("" = no icon; active overrides the job icon when set)
+# Icons of the menu buttons: a resource-pack texture path, an HTTP(S) URL, or "" (no icon).
+# Install the NewLand Plugin Icons resource pack to use these default paths. Active overrides each job icon when set.
 button-icons:
-  join: "textures/ui/confirm"
-  quit: "textures/ui/cancel"
-  back: "textures/ui/arrow_left"
+  join: "textures/newland/icons/user_add"
+  quit: "textures/newland/icons/user_remove"
+  back: "textures/newland/icons/back"
   active: ""
 
 # How player progress is stored: yaml, json, sqlite, mysql
