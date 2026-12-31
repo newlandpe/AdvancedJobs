@@ -91,7 +91,7 @@ The comments in [`jobs.yml`](resources/jobs.yml) describe every option.
 
 ## Form Button Icons
 
-`jobs.yml`'s `icon` value controls each job's list button. The `button-icons` section in `config.yml` controls the join, quit, back, and active-job buttons. Each value uses the same format: a resource-pack texture path, an HTTP(S) image URL, or `""` to omit the icon. The defaults use the shared [`NewLand Plugin Icons`](https://github.com/newlandpe/newland-rp/tree/plugin-icons) resource pack, which must be in the server's resource stack for clients to see those icons.
+`jobs.yml`'s `icon` value controls each job's list button. The `button-icons` section in `config.yml` controls the join, quit, back, and active-job buttons. Each value uses the same format: a resource-pack texture path, an HTTP(S) image URL, or `""` to omit the icon. The defaults use the shared [`NewLand Plugin Icons`](https://github.com/newlandpe/plugin-icons-rp) resource pack, which must be in the server's resource stack for clients to see those icons.
 
 Blocks that players place and break again count each time, so keep a `limit` on jobs that pay for breaking or placing.
 
