@@ -42,10 +42,10 @@ final class MenuIcons{
 	public static function fromConfig(mixed $config) : self{
 		$config = is_array($config) ? $config : [];
 		return new self(
-			ButtonIcon::fromString((string) ($config["join"] ?? "")),
-			ButtonIcon::fromString((string) ($config["quit"] ?? "")),
-			ButtonIcon::fromString((string) ($config["back"] ?? "")),
-			ButtonIcon::fromString((string) ($config["active"] ?? ""))
+			ButtonIcon::fromString(is_string($config["join"] ?? null) ? $config["join"] : "textures/newland/icons/user_add"),
+			ButtonIcon::fromString(is_string($config["quit"] ?? null) ? $config["quit"] : "textures/newland/icons/user_remove"),
+			ButtonIcon::fromString(is_string($config["back"] ?? null) ? $config["back"] : "textures/newland/icons/back"),
+			ButtonIcon::fromString(is_string($config["active"] ?? null) ? $config["active"] : "")
 		);
 	}
 }
