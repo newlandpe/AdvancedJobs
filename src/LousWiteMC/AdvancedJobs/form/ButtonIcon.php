@@ -30,27 +30,46 @@ namespace LousWiteMC\AdvancedJobs\form;
 
 use jojoe77777\FormAPI\SimpleForm;
 
-/** The image of a form button: a resource pack path, a URL or nothing. */
+/** The image of a form button: a resource-pack path, an HTTP(S) URL, or nothing. */
 final class ButtonIcon{
 
-	private function __construct(
-		private int $type,
-		private string $data
-	){}
+	public const NONE = -1;
+	public const PATH = 0;
+	public const URL = 1;
+
+	private function __construct(private string $value){}
 
 	public static function fromString(string $value) : self{
-		if($value === ""){
-			return new self(-1, "");
-		}
-		$isUrl = preg_match('#^https?://#i', $value) === 1;
-		return new self($isUrl ? SimpleForm::IMAGE_TYPE_URL : SimpleForm::IMAGE_TYPE_PATH, $value);
+		return new self(trim($value));
 	}
 
 	public function isEmpty() : bool{
-		return $this->type === -1;
+		return $this->value === "";
 	}
 
 	public function addButton(SimpleForm $form, string $text, string $label) : void{
-		$form->addButton($text, $this->type, $this->data, $label);
+		$form->addButton($text, $this->formApiType(), $this->data(), $label);
+	}
+
+	public function formApiType() : int{
+		if($this->isEmpty()){
+			return self::NONE;
+		}
+		return preg_match('#^https?://#i', $this->value) === 1 ? self::URL : self::PATH;
+	}
+
+	public function data() : string{
+		return $this->value;
+	}
+
+	/** @return array{type: "path"|"url", data: string}|null */
+	public function toFormImage() : ?array{
+		if($this->isEmpty()){
+			return null;
+		}
+		return [
+			"type" => $this->formApiType() === self::URL ? "url" : "path",
+			"data" => $this->value
+		];
 	}
 }
